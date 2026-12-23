@@ -829,6 +829,7 @@ console.log("RETRO PORTAL v1.0 started!");
       String(secs).padStart(2, "0");
   }
 
+  
   // プレイリスト表示
   function renderPlaylist() {
     playlist.replaceChildren();
@@ -841,6 +842,9 @@ console.log("RETRO PORTAL v1.0 started!");
     }
 
     tracks.forEach((track, index) => {
+      const row = document.createElement("div");
+      row.className = "music-track-row";
+
       const button = document.createElement("button");
       button.type = "button";
       button.className = "music-track";
@@ -854,9 +858,75 @@ console.log("RETRO PORTAL v1.0 started!");
         selectTrack(index, true);
       });
 
-      playlist.appendChild(button);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "music-delete";
+      deleteButton.textContent = "削除";
+      deleteButton.title = "この曲を削除";
+
+      deleteButton.addEventListener("click", () => {
+        deleteTrack(index);
+      });
+
+      row.appendChild(button);
+      row.appendChild(deleteButton);
+      playlist.appendChild(row);
     });
   }
+
+  // 曲を削除
+  async function deleteTrack(index) {
+    const track = tracks[index];
+    if (!track) return;
+
+    const confirmed = confirm(
+      "「" + track.name + "」を削除しますか？"
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const wasCurrentTrack = index === currentIndex;
+
+      if (wasCurrentTrack) {
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+
+        if (currentUrl) {
+          URL.revokeObjectURL(currentUrl);
+          currentUrl = null;
+        }
+
+        currentIndex = -1;
+        title.textContent = "No Track Playing";
+        playButton.textContent = "▶";
+        progress.value = 0;
+        currentTime.textContent = "00:00";
+        durationTime.textContent = "00:00";
+      } else if (index < currentIndex) {
+        currentIndex--;
+      }
+
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("tracks", "readwrite");
+        transaction.objectStore("tracks").delete(track.id);
+
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error);
+      });
+
+      tracks = await loadTracks();
+      tracks.sort((a, b) => a.addedAt - b.addedAt);
+
+      renderPlaylist();
+      status.textContent = "曲を削除しました";
+    } catch (error) {
+      console.error("Music delete error:", error);
+      status.textContent = "削除できませんでした";
+    }
+  }
+
 
   // 曲を選択
   function selectTrack(index, shouldPlay = false) {
