@@ -518,13 +518,143 @@ function setWallpaper(color) {
   saveData("wallpaper", color);
 }
 
-const savedWallpaper = loadData("wallpaper", "#008080");
-setWallpaper(savedWallpaper);
+// Wallpaper Properties
+const wallpaperPreview = document.getElementById("wallpaper-preview");
+const wallpaperFile = document.getElementById("wallpaper-file");
+const wallpaperStatus = document.getElementById("wallpaper-status");
+const wallpaperApply = document.getElementById("wallpaper-apply");
+const wallpaperOk = document.getElementById("wallpaper-ok");
+const wallpaperCancel = document.getElementById("wallpaper-cancel");
 
+let savedWallpaper = loadData("wallpaper", "#008080");
+let savedWallpaperImage = loadData("wallpaperImage", "");
+
+let pendingWallpaper = savedWallpaper;
+let pendingWallpaperImage = savedWallpaperImage;
+
+function showWallpaper(element, color, image) {
+  element.style.backgroundColor = color;
+  element.style.backgroundImage = image ? `url("${image}")` : "none";
+  element.style.backgroundSize = "cover";
+  element.style.backgroundPosition = "center";
+  element.style.backgroundRepeat = "no-repeat";
+}
+
+function updateWallpaperPreview() {
+  showWallpaper(
+    wallpaperPreview,
+    pendingWallpaper,
+    pendingWallpaperImage
+  );
+}
+
+function applyWallpaper() {
+  savedWallpaper = pendingWallpaper;
+  savedWallpaperImage = pendingWallpaperImage;
+
+  saveData("wallpaper", savedWallpaper);
+  saveData("wallpaperImage", savedWallpaperImage);
+
+  showWallpaper(
+    desktop,
+    savedWallpaper,
+    savedWallpaperImage
+  );
+}
+
+function restoreWallpaperPreview() {
+  pendingWallpaper = savedWallpaper;
+  pendingWallpaperImage = savedWallpaperImage;
+  updateWallpaperPreview();
+
+  wallpaperStatus.textContent = "画像を選択してください。";
+  wallpaperFile.value = "";
+}
+
+// 起動時に保存済みの壁紙を読み込む
+showWallpaper(desktop, savedWallpaper, savedWallpaperImage);
+updateWallpaperPreview();
+
+// 色の壁紙を選択
 $$("[data-wallpaper]").forEach(button => {
   button.addEventListener("click", () => {
-    setWallpaper(button.dataset.wallpaper);
+    pendingWallpaper = button.dataset.wallpaper;
+    pendingWallpaperImage = "";
+
+    wallpaperFile.value = "";
+    wallpaperStatus.textContent = "色の壁紙を選択中";
+
+    updateWallpaperPreview();
   });
+});
+
+// 画像ファイルを選択
+wallpaperFile.addEventListener("change", () => {
+  const file = wallpaperFile.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    wallpaperStatus.textContent = "画像ファイルを選択してください。";
+    wallpaperFile.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const img = new Image();
+
+    img.onload = () => {
+      const maxSize = 1200;
+      const scale = Math.min(
+        1,
+        maxSize / Math.max(img.width, img.height)
+      );
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+
+      const context = canvas.getContext("2d");
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      pendingWallpaperImage = canvas.toDataURL("image/jpeg", 0.8);
+
+      wallpaperStatus.textContent = "画像を選択しました。";
+      updateWallpaperPreview();
+    };
+
+    img.onerror = () => {
+      wallpaperStatus.textContent = "画像を読み込めませんでした。";
+    };
+
+    img.src = reader.result;
+  };
+
+  reader.onerror = () => {
+    wallpaperStatus.textContent = "ファイルを読み込めませんでした。";
+  };
+
+  reader.readAsDataURL(file);
+});
+
+// 適用ボタン
+wallpaperApply.addEventListener("click", () => {
+  applyWallpaper();
+  wallpaperStatus.textContent = "壁紙を適用しました。";
+});
+
+// OKボタン
+wallpaperOk.addEventListener("click", () => {
+  applyWallpaper();
+  closeWindow(getWindow("settings"));
+});
+
+// キャンセルボタン
+wallpaperCancel.addEventListener("click", () => {
+  restoreWallpaperPreview();
+  closeWindow(getWindow("settings"));
 });
 
 // ======================================
