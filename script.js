@@ -1171,3 +1171,176 @@ console.log("RETRO PORTAL v1.0 started!");
     if (currentUrl) URL.revokeObjectURL(currentUrl);
   });
 })();
+
+// ======================================
+// BAR-KEN VIRTUAL PET
+// ======================================
+
+(() => {
+  const sprite = document.getElementById("pet-sprite");
+  if (!sprite) return;
+
+  const nameElement = document.getElementById("pet-name");
+  const levelElement = document.getElementById("pet-level");
+  const expElement = document.getElementById("pet-exp");
+
+  const hungerElement = document.getElementById("pet-hunger");
+  const happinessElement = document.getElementById("pet-happiness");
+  const energyElement = document.getElementById("pet-energy");
+
+  const hungerBar = document.getElementById("pet-hunger-bar");
+  const happinessBar = document.getElementById("pet-happiness-bar");
+  const energyBar = document.getElementById("pet-energy-bar");
+
+  const message = document.getElementById("pet-message");
+  const status = document.getElementById("pet-status");
+
+  const STORAGE_KEY = "retroPortalBarKen";
+
+  const defaultPet = {
+    name: "バー犬",
+    level: 1,
+    exp: 0,
+    hunger: 100,
+    happiness: 100,
+    energy: 100,
+    lastUpdate: Date.now()
+  };
+
+  let pet;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    pet = saved && typeof saved === "object"
+      ? { ...defaultPet, ...saved }
+      : { ...defaultPet };
+
+    ["level", "exp", "hunger", "happiness", "energy", "lastUpdate"]
+      .forEach(key => {
+        if (!Number.isFinite(pet[key])) {
+          pet[key] = defaultPet[key];
+        }
+      });
+
+    pet.level = Math.max(1, Math.floor(pet.level));
+    pet.exp = Math.max(0, pet.exp);
+    ["hunger", "happiness", "energy"].forEach(key => {
+      pet[key] = Math.max(0, Math.min(100, pet[key]));
+    });
+  } catch (error) {
+    pet = { ...defaultPet };
+  }
+
+  function savePet() {
+    pet.lastUpdate = Date.now();
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pet));
+    } catch (error) {
+      console.error("バー犬の保存に失敗:", error);
+      status.textContent = "保存できませんでした";
+    }
+  }
+
+  function renderPet() {
+    nameElement.textContent = pet.name;
+    levelElement.textContent = pet.level;
+    expElement.textContent = pet.exp;
+
+    hungerElement.textContent = Math.round(pet.hunger);
+    happinessElement.textContent = Math.round(pet.happiness);
+    energyElement.textContent = Math.round(pet.energy);
+
+    hungerBar.value = pet.hunger;
+    happinessBar.value = pet.happiness;
+    energyBar.value = pet.energy;
+
+    if (pet.energy <= 10) {
+      sprite.textContent = "😴";
+    } else if (pet.hunger <= 10) {
+      sprite.textContent = "🐕";
+    } else if (pet.happiness <= 10) {
+      sprite.textContent = "🐶";
+    } else {
+      sprite.textContent = "🐕";
+    }
+  }
+
+  function addExp(amount) {
+    pet.exp += amount;
+
+    while (pet.exp >= pet.level * 20) {
+      pet.exp -= pet.level * 20;
+      pet.level++;
+      message.textContent = "レベルアップ！ バー犬が成長したよ！";
+    }
+  }
+
+  function updateOffline() {
+    const now = Date.now();
+    const elapsed = Math.max(0, (now - pet.lastUpdate) / 60000);
+
+    // 1分ごとに少しずつ状態が変化
+    pet.hunger = Math.max(0, pet.hunger - elapsed * 0.5);
+    pet.happiness = Math.max(0, pet.happiness - elapsed * 0.25);
+    pet.energy = Math.max(0, pet.energy - elapsed * 0.2);
+
+    pet.lastUpdate = now;
+  }
+
+  function act(action) {
+    if (action === "feed") {
+      pet.hunger = Math.min(100, pet.hunger + 25);
+      addExp(3);
+      message.textContent = "もぐもぐ！おいしい！";
+      status.textContent = "バー犬にごはんをあげた！";
+    }
+
+    if (action === "play") {
+      if (pet.energy < 15) {
+        status.textContent = "バー犬は疲れているみたい。休ませてあげよう。";
+        return;
+      }
+
+      pet.happiness = Math.min(100, pet.happiness + 20);
+      pet.energy = Math.max(0, pet.energy - 15);
+      addExp(5);
+      message.textContent = "わーい！遊ぼう！";
+      status.textContent = "バー犬と遊んだ！";
+    }
+
+    if (action === "pat") {
+      pet.happiness = Math.min(100, pet.happiness + 10);
+      addExp(1);
+      message.textContent = "えへへ！なでなでうれしい！";
+      status.textContent = "バー犬をなでた！";
+    }
+
+    if (action === "sleep") {
+      pet.energy = Math.min(100, pet.energy + 35);
+      message.textContent = "すやすや……";
+      status.textContent = "バー犬は少し休んだ！";
+    }
+
+    renderPet();
+    savePet();
+  }
+
+  document.getElementById("pet-feed").addEventListener("click", () => act("feed"));
+  document.getElementById("pet-play").addEventListener("click", () => act("play"));
+  document.getElementById("pet-pat").addEventListener("click", () => act("pat"));
+  document.getElementById("pet-sleep").addEventListener("click", () => act("sleep"));
+
+  // 起動時にオフライン中の時間経過を反映
+  updateOffline();
+  renderPet();
+  savePet();
+
+  // 1分ごとに状態を更新
+  setInterval(() => {
+    updateOffline();
+    renderPet();
+    savePet();
+  }, 60000);
+
+})();
