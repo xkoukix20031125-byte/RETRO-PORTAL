@@ -579,6 +579,44 @@
   </div>
 </section>
 
+<!-- MINESWEEPER GAME -->
+<section class="window" id="window-minesweeper" data-title="MINESWEEPER">
+  <header class="title-bar">
+    <span>💣 MINESWEEPER</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content mines-content">
+    <h2>💣 MINESWEEPER</h2>
+
+    <div class="mines-info">
+      <span>💣 <span id="mines-count">10</span></span>
+      <span>TIME: <span id="mines-time">0</span></span>
+      <span>BEST: <span id="mines-best">---</span></span>
+    </div>
+
+    <p id="mines-message">
+      地雷を避けてすべての安全なマスを開こう！
+    </p>
+
+    <div id="mines-board"></div>
+
+    <div class="mines-controls">
+      <button id="mines-start">NEW GAME</button>
+      <button id="mines-flag">🚩 旗モード：OFF</button>
+    </div>
+
+    <p class="mines-help">
+      PC：左クリックで開く・右クリックで旗<br>
+      iPad：旗モードを切り替えてタップ
+    </p>
+  </div>
+</section>
+
 <!-- INTERNET BROWSER WINDOW -->
 <section class="window" id="window-browser" data-title="Internet">
   <header class="title-bar">
