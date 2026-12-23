@@ -1,1 +1,404 @@
 
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Tahoma, "MS Sans Serif", Arial, sans-serif;
+  overflow: hidden;
+  background: #008080;
+  color: #111;
+  font-size: 14px;
+}
+
+#desktop {
+  height: calc(100dvh - 42px);
+  padding: 12px;
+  background: #008080;
+  position: relative;
+  overflow: hidden;
+}
+
+.desktop-icons {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  height: 100%;
+  width: 90px;
+}
+
+.desktop-icon {
+  width: 76px;
+  min-height: 76px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.desktop-icon:hover,
+.desktop-icon:focus {
+  background: rgba(0, 0, 128, .35);
+  border: 1px dotted white;
+  outline: none;
+}
+
+.desktop-icon span {
+  font-size: 32px;
+}
+
+.desktop-icon small {
+  font-size: 12px;
+  text-align: center;
+  text-shadow: 1px 1px #000;
+  overflow-wrap: anywhere;
+}
+
+.window {
+  display: none;
+  position: absolute;
+  top: 55px;
+  left: 105px;
+  width: min(420px, calc(100vw - 120px));
+  max-height: calc(100% - 75px);
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #404040 #404040 #fff;
+  box-shadow: 2px 2px 0 #000;
+  z-index: 10;
+  overflow: hidden;
+}
+
+.window.active {
+  display: block;
+}
+
+.window.maximized {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+
+.title-bar {
+  height: 30px;
+  margin: 2px;
+  padding: 3px 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #000080;
+  color: white;
+  font-weight: bold;
+  cursor: move;
+  touch-action: none;
+  user-select: none;
+}
+
+.window:not(.focused) .title-bar {
+  background: #808080;
+}
+
+.window-controls {
+  display: flex;
+  gap: 3px;
+}
+
+.window-controls button,
+button {
+  font-family: inherit;
+}
+
+.window-controls button {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  font-weight: bold;
+  cursor: pointer;
+  color: black;
+}
+
+.window-content {
+  padding: 12px;
+  overflow-y: auto;
+  max-height: calc(100dvh - 120px);
+}
+
+.window h2 {
+  font-size: 18px;
+  margin-top: 4px;
+}
+
+.window-content button,
+#link-form button {
+  padding: 7px 12px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  cursor: pointer;
+}
+
+button:active {
+  border-color: #404040 white white #404040 !important;
+}
+
+#taskbar {
+  height: 42px;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: #c0c0c0;
+  border-top: 2px solid white;
+}
+
+#start-button {
+  height: 32px;
+  padding: 0 12px;
+  font-weight: bold;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  cursor: pointer;
+}
+
+#taskbar-windows {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.task-button {
+  min-width: 80px;
+  max-width: 150px;
+  height: 30px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  cursor: pointer;
+}
+
+.task-button.selected {
+  background: #aaa;
+  border-color: #404040 white white #404040;
+}
+
+#taskbar-clock {
+  min-width: 62px;
+  padding: 7px;
+  text-align: center;
+  border: 2px solid;
+  border-color: #777 white white #777;
+}
+
+#start-menu {
+  position: fixed;
+  bottom: 42px;
+  left: 3px;
+  width: 210px;
+  padding: 5px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: white #404040 #404040 white;
+  z-index: 1100;
+}
+
+#start-menu.hidden {
+  display: none;
+}
+
+.start-heading {
+  background: #000080;
+  color: white;
+  padding: 12px 8px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+#start-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+#start-menu button:hover {
+  background: #000080;
+  color: white;
+}
+
+.calc-display {
+  width: 100%;
+  height: 42px;
+  margin-bottom: 8px;
+  text-align: right;
+  font-size: 23px;
+  padding: 5px;
+  background: white;
+  border: 2px inset #888;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.calc-grid button {
+  height: 40px;
+  font-size: 16px;
+}
+
+.calc-grid .equals {
+  grid-row: span 2;
+}
+
+.calc-grid .zero {
+  grid-column: span 2;
+}
+
+#notepad {
+  width: 100%;
+  height: 260px;
+  resize: vertical;
+  padding: 8px;
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  background: white;
+  border: 2px inset #888;
+}
+
+.app-toolbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+#note-status {
+  margin-left: auto;
+}
+
+.big-button {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin: 10px 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.game-score {
+  font-size: 24px;
+  text-align: center;
+  margin: 18px;
+}
+
+#game-click:disabled {
+  opacity: .5;
+}
+
+#link-form {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 15px;
+}
+
+#link-form input {
+  min-width: 0;
+  padding: 8px;
+  border: 2px inset #888;
+}
+
+.link-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  margin: 5px 0;
+  background: white;
+  border: 1px solid #888;
+  overflow-wrap: anywhere;
+}
+
+.link-item a {
+  color: #000080;
+  flex: 1;
+}
+
+.link-item button {
+  padding: 4px 8px;
+}
+
+.random-content {
+  text-align: center;
+}
+
+#random-result {
+  min-height: 75px;
+  padding: 20px 5px;
+  margin: 15px 0;
+  background: white;
+  border: 2px inset #888;
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.wallpaper-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.system-info {
+  margin-top: 30px;
+  color: #555;
+  font-size: 11px;
+}
+
+@media (max-width: 600px) {
+  .window {
+    left: 90px;
+    width: calc(100vw - 100px);
+  }
+
+  .desktop-icons {
+    width: 75px;
+  }
+
+  .desktop-icon {
+    width: 70px;
+  }
+
+  .window-content {
+    max-height: calc(100dvh - 100px);
+  }
+}
+
