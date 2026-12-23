@@ -1713,3 +1713,7 @@ button:active {
 .desktop-icon[data-open="media"] span {
   font-size: inherit;
 }
+/* MEDIA PLAYER ICON */
+.desktop-icon[data-open="media"] .media-icon {
+  font-size: 36px;
+}
