@@ -1,4 +1,3 @@
-
 // ======================================
 // RETRO PORTAL v1.0
 // ======================================
@@ -347,71 +346,160 @@ $("#clear-note").addEventListener("click", () => {
   noteStatus.textContent = "保存しました";
 });
 
+
 // ======================================
-// クリックゲーム
+// RETRO CLICKER
 // ======================================
 
-let score = 0;
-let gameRunning = false;
-let gameTimer;
+const clickerCoins = $("#clicker-coins");
+const clickerPower = $("#clicker-power");
+const clickerPerSecond = $("#clicker-per-second");
+const clickerButton = $("#clicker-button");
+const clickUpgradeLevel = $("#click-upgrade-level");
+const autoUpgradeLevel = $("#auto-upgrade-level");
+const clickUpgradeCost = $("#click-upgrade-cost");
+const autoUpgradeCost = $("#auto-upgrade-cost");
+const buyClickUpgrade = $("#buy-click-upgrade");
+const buyAutoUpgrade = $("#buy-auto-upgrade");
+const clickerTotal = $("#clicker-total");
+const clickerMessage = $("#clicker-message");
+const clickerSave = $("#clicker-save");
+const clickerReset = $("#clicker-reset");
 
-const gameScore = $("#game-score");
-const gameStart = $("#game-start");
-const gameClick = $("#game-click");
-const gameMessage = $("#game-message");
+const defaultClickerData = {
+  coins: 0,
+  total: 0,
+  clickLevel: 0,
+  autoLevel: 0,
+  lastSaved: Date.now()
+};
 
-let bestScore = Number(loadData("best", 0)) || 0;
+let clickerData = {
+  ...defaultClickerData,
+  ...loadData("clicker", {})
+};
 
-$("#game-best").textContent = bestScore;
+clickerData.coins = Math.max(0, Number(clickerData.coins) || 0);
+clickerData.total = Math.max(0, Number(clickerData.total) || 0);
+clickerData.clickLevel = Math.max(0, Math.floor(Number(clickerData.clickLevel) || 0));
+clickerData.autoLevel = Math.max(0, Math.floor(Number(clickerData.autoLevel) || 0));
 
-function updateScore() {
-  gameScore.textContent = score;
+function getClickPower() {
+  return 1 + clickerData.clickLevel;
 }
 
-gameStart.addEventListener("click", () => {
-  clearInterval(gameTimer);
+function getAutoPower() {
+  return clickerData.autoLevel;
+}
 
-  score = 0;
-  gameRunning = true;
+function getClickCost() {
+  return Math.floor(10 * Math.pow(1.6, clickerData.clickLevel));
+}
 
-  updateScore();
+function getAutoCost() {
+  return Math.floor(25 * Math.pow(1.7, clickerData.autoLevel));
+}
 
-  gameStart.disabled = true;
-  gameClick.disabled = false;
-  gameMessage.textContent = "残り10秒！";
+function formatCoins(value) {
+  return Math.floor(value).toLocaleString("ja-JP");
+}
 
-  let remaining = 10;
+function updateClickerUI() {
+  clickerCoins.textContent = formatCoins(clickerData.coins);
+  clickerPower.textContent = formatCoins(getClickPower());
+  clickerPerSecond.textContent = formatCoins(getAutoPower());
+  clickUpgradeLevel.textContent = clickerData.clickLevel;
+  autoUpgradeLevel.textContent = clickerData.autoLevel;
+  clickUpgradeCost.textContent = formatCoins(getClickCost());
+  autoUpgradeCost.textContent = formatCoins(getAutoCost());
+  clickerTotal.textContent = formatCoins(clickerData.total);
 
-  gameTimer = setInterval(() => {
-    remaining--;
+  buyClickUpgrade.disabled = clickerData.coins < getClickCost();
+  buyAutoUpgrade.disabled = clickerData.coins < getAutoCost();
+}
 
-    gameMessage.textContent = "残り " + remaining + " 秒！";
+function saveClicker(showMessage = false) {
+  clickerData.lastSaved = Date.now();
+  saveData("clicker", clickerData);
+  if (showMessage) clickerMessage.textContent = "セーブしました！";
+}
 
-    if (remaining <= 0) {
-      clearInterval(gameTimer);
+function addClickerCoins(amount) {
+  clickerData.coins += amount;
+  clickerData.total += amount;
+  updateClickerUI();
+}
 
-      gameRunning = false;
-      gameClick.disabled = true;
-      gameStart.disabled = false;
-
-      gameMessage.textContent = "終了！ SCORE: " + score;
-
-      if (score > bestScore) {
-        bestScore = score;
-        saveData("best", bestScore);
-        $("#game-best").textContent = bestScore;
-        gameMessage.textContent += " NEW RECORD!";
-      }
-    }
-  }, 1000);
+clickerButton.addEventListener("click", () => {
+  const power = getClickPower();
+  addClickerCoins(power);
+  clickerMessage.textContent = "+" + power + " コイン！";
+  saveClicker();
 });
 
-gameClick.addEventListener("click", () => {
-  if (!gameRunning) return;
+buyClickUpgrade.addEventListener("click", () => {
+  const cost = getClickCost();
+  if (clickerData.coins < cost) return;
 
-  score++;
-  updateScore();
+  clickerData.coins -= cost;
+  clickerData.clickLevel++;
+  clickerMessage.textContent = "クリック力がアップ！";
+  updateClickerUI();
+  saveClicker();
 });
+
+buyAutoUpgrade.addEventListener("click", () => {
+  const cost = getAutoCost();
+  if (clickerData.coins < cost) return;
+
+  clickerData.coins -= cost;
+  clickerData.autoLevel++;
+  clickerMessage.textContent = "自動生産がアップ！";
+  updateClickerUI();
+  saveClicker();
+});
+
+clickerSave.addEventListener("click", () => {
+  saveClicker(true);
+});
+
+clickerReset.addEventListener("click", () => {
+  if (!confirm("クリッカーのデータをすべてリセットしますか？")) return;
+
+  clickerData = { ...defaultClickerData, lastSaved: Date.now() };
+  saveClicker();
+  updateClickerUI();
+  clickerMessage.textContent = "データをリセットしました。";
+});
+
+// 放置中のコイン獲得（最大24時間分）
+const previousTime = Number(clickerData.lastSaved) || Date.now();
+const awaySeconds = Math.min(
+  24 * 60 * 60,
+  Math.max(0, (Date.now() - previousTime) / 1000)
+);
+const offlineCoins = Math.floor(awaySeconds * getAutoPower());
+
+if (offlineCoins > 0) {
+  clickerData.coins += offlineCoins;
+  clickerData.total += offlineCoins;
+  clickerMessage.textContent =
+    "おかえり！放置中に " + formatCoins(offlineCoins) + " コイン獲得！";
+}
+
+// 1秒ごとの自動生産
+setInterval(() => {
+  const production = getAutoPower();
+
+  if (production > 0) {
+    addClickerCoins(production);
+    saveClicker();
+  }
+}, 1000);
+
+updateClickerUI();
+saveClicker();
+
 
 // ======================================
 // お気に入りリンク集
