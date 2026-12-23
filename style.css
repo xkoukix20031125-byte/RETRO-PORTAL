@@ -1704,12 +1704,12 @@ button:active {
 #media-playlist button:active {
   border-style: inset;
 }
-/* MEDIA PLAYER ICON TEXT */
+/* MEDIA PLAYER ICON SIZE */
 .desktop-icon[data-open="media"] {
-  font-size: 11px;
-  line-height: 1.2;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .desktop-icon[data-open="media"] span {
-  font-size: 11px;
+  font-size: inherit;
 }
