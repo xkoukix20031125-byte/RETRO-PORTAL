@@ -187,7 +187,54 @@
     </div>
   </div>
 </section>
+<!-- RETRO MUSIC -->
+<section class="window" id="window-music" data-title="RETRO MUSIC">
+  <header class="title-bar">
+    <span>🎵 RETRO MUSIC</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
 
+  <div class="window-content retro-music">
+    <h2>♫ RETRO MUSIC PLAYER</h2>
+
+    <div class="music-display">
+      <div id="music-cover">♫</div>
+      <strong id="music-title">No Track Playing</strong>
+      <p id="music-status">音楽を追加してください</p>
+
+      <input type="range" id="music-progress"
+        min="0" max="100" value="0">
+
+      <div class="music-time">
+        <span id="music-current">00:00</span>
+        <span id="music-duration">00:00</span>
+      </div>
+
+      <div class="music-controls">
+        <button id="music-prev">|◀</button>
+        <button id="music-play">▶</button>
+        <button id="music-next">▶|</button>
+      </div>
+
+      <label>音量</label>
+      <input type="range" id="music-volume"
+        min="0" max="1" step="0.01" value="0.7">
+    </div>
+
+    <hr>
+
+    <label for="music-files">音楽ファイルを追加</label>
+    <input type="file" id="music-files"
+      accept="audio/*" multiple>
+
+    <h3>PLAYLIST</h3>
+    <div id="music-playlist"></div>
+  </div>
+</section>
 
     <section class="window" id="window-links" data-title="Internet">
       <header class="title-bar">
