@@ -2835,3 +2835,245 @@ console.log("RETRO PORTAL v1.0 started!");
   createBoard();
 })();
 
+
+/* ======================================
+   MINESWEEPER GAME
+====================================== */
+
+(() => {
+  const boardElement = document.getElementById("mines-board");
+  if (!boardElement) return;
+
+  const message = document.getElementById("mines-message");
+  const countDisplay = document.getElementById("mines-count");
+  const timeDisplay = document.getElementById("mines-time");
+  const bestDisplay = document.getElementById("mines-best");
+  const startButton = document.getElementById("mines-start");
+  const flagButton = document.getElementById("mines-flag");
+
+  const SIZE = 9;
+  const MINE_COUNT = 10;
+
+  let cells = [];
+  let started = false;
+  let gameOver = false;
+  let flagMode = false;
+  let flags = 0;
+  let revealedCount = 0;
+  let seconds = 0;
+  let timer = null;
+  let best = Number(localStorage.getItem("retroMinesBest")) || 0;
+
+  bestDisplay.textContent = best ? best + "s" : "---";
+
+  function createBoard() {
+    cells = Array.from({ length: SIZE * SIZE }, () => ({
+      mine: false,
+      revealed: false,
+      flagged: false,
+      number: 0
+    }));
+
+    started = false;
+    gameOver = false;
+    flags = 0;
+    revealedCount = 0;
+    seconds = 0;
+
+    clearInterval(timer);
+    timer = null;
+
+    flagMode = false;
+    flagButton.textContent = "🚩 旗モード：OFF";
+
+    countDisplay.textContent = MINE_COUNT;
+    timeDisplay.textContent = "0";
+    message.textContent = "地雷を避けてすべての安全なマスを開こう！";
+
+    renderBoard();
+  }
+
+  function neighbors(index) {
+    const x = index % SIZE;
+    const y = Math.floor(index / SIZE);
+    const result = [];
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+
+        const nx = x + dx;
+        const ny = y + dy;
+
+        if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE) {
+          result.push(ny * SIZE + nx);
+        }
+      }
+    }
+
+    return result;
+  }
+
+  function placeMines(safeIndex) {
+    const available = cells
+      .map((cell, index) => index)
+      .filter(index =>
+        index !== safeIndex &&
+        !neighbors(safeIndex).includes(index)
+      );
+
+    for (let i = 0; i < MINE_COUNT; i++) {
+      const random = Math.floor(Math.random() * available.length);
+      const index = available.splice(random, 1)[0];
+      cells[index].mine = true;
+    }
+
+    cells.forEach((cell, index) => {
+      if (!cell.mine) {
+        cell.number = neighbors(index)
+          .filter(n => cells[n].mine).length;
+      }
+    });
+  }
+
+  function startTimer() {
+    if (timer) return;
+
+    timer = setInterval(() => {
+      seconds++;
+      timeDisplay.textContent = seconds;
+    }, 1000);
+  }
+
+  function reveal(index) {
+    if (gameOver) return;
+
+    const cell = cells[index];
+    if (!cell || cell.revealed || cell.flagged) return;
+
+    if (!started) {
+      placeMines(index);
+      started = true;
+      startTimer();
+    }
+
+    cell.revealed = true;
+
+    if (cell.mine) {
+      loseGame(index);
+      return;
+    }
+
+    revealedCount++;
+
+    if (cell.number === 0) {
+      neighbors(index).forEach(n => {
+        if (!cells[n].revealed && !cells[n].mine) {
+          reveal(n);
+        }
+      });
+    }
+
+    if (revealedCount === SIZE * SIZE - MINE_COUNT) {
+      winGame();
+    }
+
+    renderBoard();
+  }
+
+  function toggleFlag(index) {
+    if (gameOver || cells[index].revealed) return;
+
+    const cell = cells[index];
+
+    if (!cell.flagged && flags >= MINE_COUNT) return;
+
+    cell.flagged = !cell.flagged;
+    flags += cell.flagged ? 1 : -1;
+
+    countDisplay.textContent = MINE_COUNT - flags;
+    renderBoard();
+  }
+
+  function loseGame(triggeredIndex) {
+    gameOver = true;
+    clearInterval(timer);
+
+    cells.forEach(cell => {
+      if (cell.mine) cell.revealed = true;
+    });
+
+    message.textContent = "💥 GAME OVER！もう一度挑戦しよう！";
+    renderBoard(triggeredIndex);
+  }
+
+  function winGame() {
+    gameOver = true;
+    clearInterval(timer);
+
+    if (!best || seconds < best) {
+      best = seconds;
+      localStorage.setItem("retroMinesBest", best);
+      bestDisplay.textContent = best + "s";
+    }
+
+    message.textContent = "🎉 CLEAR！！おめでとう！";
+  }
+
+  function renderBoard(triggeredIndex = -1) {
+    boardElement.innerHTML = "";
+
+    cells.forEach((cell, index) => {
+      const button = document.createElement("button");
+      button.className = "minesweeper-cell";
+      button.type = "button";
+
+      if (cell.revealed) {
+        button.classList.add("revealed");
+
+        if (cell.mine) {
+          button.classList.add("mine");
+          button.textContent = index === triggeredIndex ? "💥" : "💣";
+        } else if (cell.number > 0) {
+          button.textContent = cell.number;
+          button.dataset.number = cell.number;
+        }
+      } else if (cell.flagged) {
+        button.classList.add("flagged");
+        button.textContent = "🚩";
+      }
+
+      button.addEventListener("click", () => {
+        if (flagMode) {
+          toggleFlag(index);
+        } else {
+          reveal(index);
+        }
+      });
+
+      button.addEventListener("contextmenu", event => {
+        event.preventDefault();
+        toggleFlag(index);
+      });
+
+      boardElement.appendChild(button);
+    });
+  }
+
+  startButton.addEventListener("click", createBoard);
+
+  flagButton.addEventListener("click", () => {
+    flagMode = !flagMode;
+    flagButton.textContent = flagMode
+      ? "🚩 旗モード：ON"
+      : "🚩 旗モード：OFF";
+  });
+
+  document.querySelectorAll('[data-game="minesweeper"]').forEach(button => {
+    button.addEventListener("click", () => {
+      openWindow("minesweeper");
+    });
+  });
+
+  createBoard();
+})();
