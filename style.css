@@ -502,3 +502,113 @@ button:active {
   border: 2px outset #fff;
   cursor: pointer;
 }
+
+/* =================================
+   RETRO CLICKER
+================================= */
+
+.clicker-stats {
+  text-align: center;
+  padding: 15px;
+  margin: 10px 0;
+  background: #e0e0e0;
+  color: #111;
+  border: 3px inset #fff;
+}
+
+.clicker-stats h1 {
+  font-size: 38px;
+  margin: 8px;
+  color: #087a38;
+  overflow-wrap: anywhere;
+}
+
+.clicker-stats p {
+  margin: 5px;
+}
+
+.clicker-main {
+  display: flex;
+  justify-content: center;
+  padding: 15px;
+}
+
+.clicker-button {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  border: 5px outset #e5bd52;
+  background: linear-gradient(#ffe58a, #c58b20);
+  color: #fff;
+  font-size: 48px;
+  font-weight: bold;
+  cursor: pointer;
+  text-shadow: 2px 2px 3px #654000;
+  box-shadow: 0 5px 0 #795313;
+  touch-action: manipulation;
+}
+
+.clicker-button span {
+  display: block;
+  font-size: 15px;
+}
+
+.clicker-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #795313;
+}
+
+.upgrade-list {
+  display: grid;
+  gap: 10px;
+}
+
+.upgrade-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #dedede;
+  color: #111;
+  border: 2px outset #fff;
+}
+
+.upgrade-item p {
+  margin: 5px 0;
+  font-size: 12px;
+}
+
+.upgrade-item button,
+.clicker-footer button {
+  padding: 8px;
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #fff;
+  cursor: pointer;
+}
+
+.upgrade-item button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.clicker-footer {
+  text-align: center;
+}
+
+#clicker-message {
+  min-height: 20px;
+  font-weight: bold;
+}
+
+@media (max-width: 450px) {
+  .upgrade-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .upgrade-item button {
+    width: 100%;
+  }
+}
