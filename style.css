@@ -1525,3 +1525,120 @@ button:active {
   font-size: 11px;
   color: #444;
 }
+
+/* ======================================
+   MINESWEEPER
+====================================== */
+
+#window-minesweeper {
+  width: min(440px, calc(100vw - 25px));
+}
+
+.mines-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 14px;
+  text-align: center;
+}
+
+.mines-content h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.mines-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px;
+  background: #222;
+  color: #ff5555;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+#mines-message {
+  min-height: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#mines-board {
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 2px;
+  padding: 4px;
+  background: #888;
+  border: 3px inset #aaa;
+  touch-action: manipulation;
+}
+
+.minesweeper-cell {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c0c0c0;
+  border: 3px outset white;
+  color: #111;
+  font-size: clamp(11px, 3vw, 19px);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.minesweeper-cell:active {
+  border-style: inset;
+}
+
+.minesweeper-cell.revealed {
+  border: 1px solid #999;
+  background: #ddd;
+  cursor: default;
+}
+
+.minesweeper-cell.flagged {
+  color: #e00000;
+}
+
+.minesweeper-cell.mine {
+  background: #ff7777;
+}
+
+.minesweeper-cell[data-number="1"] { color: blue; }
+.minesweeper-cell[data-number="2"] { color: green; }
+.minesweeper-cell[data-number="3"] { color: red; }
+.minesweeper-cell[data-number="4"] { color: navy; }
+.minesweeper-cell[data-number="5"] { color: maroon; }
+.minesweeper-cell[data-number="6"] { color: teal; }
+.minesweeper-cell[data-number="7"] { color: black; }
+.minesweeper-cell[data-number="8"] { color: gray; }
+
+.mines-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mines-controls button {
+  padding: 9px 12px;
+  background: #c0c0c0;
+  border: 3px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.mines-controls button:active {
+  border-style: inset;
+}
+
+.mines-help {
+  font-size: 11px;
+  color: #444;
+}
