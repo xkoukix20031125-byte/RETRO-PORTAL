@@ -500,6 +500,51 @@
   </div>
 </section>
 
+<!-- WHACK A MOLE GAME -->
+<section class="window" id="window-mole" data-title="WHACK A MOLE">
+  <header class="title-bar">
+    <span>🐹 WHACK A MOLE</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content mole-content">
+    <h2>WHACK A MOLE!</h2>
+
+    <div class="mole-info">
+      <span>SCORE: <span id="mole-score">0</span></span>
+      <span>TIME: <span id="mole-time">30</span></span>
+      <span>BEST: <span id="mole-best">0</span></span>
+    </div>
+
+    <p id="mole-message">STARTを押してゲーム開始！</p>
+
+    <div class="mole-grid">
+      <button class="mole-hole" data-hole="0">🕳️</button>
+      <button class="mole-hole" data-hole="1">🕳️</button>
+      <button class="mole-hole" data-hole="2">🕳️</button>
+      <button class="mole-hole" data-hole="3">🕳️</button>
+      <button class="mole-hole" data-hole="4">🕳️</button>
+      <button class="mole-hole" data-hole="5">🕳️</button>
+      <button class="mole-hole" data-hole="6">🕳️</button>
+      <button class="mole-hole" data-hole="7">🕳️</button>
+      <button class="mole-hole" data-hole="8">🕳️</button>
+    </div>
+
+    <div class="mole-controls">
+      <button id="mole-start">START / RESTART</button>
+    </div>
+
+    <p class="mole-help">
+      出てきたモグラをタップ！<br>
+      30秒以内にたくさん叩こう！
+    </p>
+  </div>
+</section>
+
 <!-- INTERNET BROWSER WINDOW -->
 <section class="window" id="window-browser" data-title="Internet">
   <header class="title-bar">
