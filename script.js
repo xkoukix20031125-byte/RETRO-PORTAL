@@ -512,6 +512,49 @@ let links = loadData("links", [
 
 const linkList = $("#link-list");
 
+
+// ブラウザウィンドウ
+const browserWindow = document.getElementById("window-browser");
+const browserTitle = document.getElementById("browser-window-title");
+const browserAddress = document.getElementById("browser-address");
+const browserFrame = document.getElementById("browser-frame");
+const browserReload = document.getElementById("browser-reload");
+
+// URLをブラウザウィンドウで開く
+function openLinkInBrowser(link) {
+  let url;
+
+  try {
+    const inputUrl = /^https?:\/\//i.test(link.url)
+      ? link.url
+      : "https://" + link.url;
+
+    url = new URL(inputUrl);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+      throw new Error("Invalid URL");
+    }
+  } catch (error) {
+    alert("URLが正しくありません。");
+    return;
+  }
+
+  browserTitle.textContent = "🌐 " + link.name;
+  browserWindow.dataset.title = link.name;
+  browserAddress.value = url.href;
+  browserFrame.src = url.href;
+
+  openWindow("browser");
+}
+
+// ブラウザ更新ボタン
+browserReload.addEventListener("click", () => {
+  if (browserAddress.value) {
+    browserFrame.src = browserAddress.value;
+  }
+});
+
+// URL一覧表示
 function renderLinks() {
   linkList.innerHTML = "";
 
@@ -522,8 +565,11 @@ function renderLinks() {
     const anchor = document.createElement("a");
     anchor.textContent = link.name;
     anchor.href = link.url;
-    anchor.target = "_blank";
-    anchor.rel = "noopener noreferrer";
+
+    anchor.addEventListener("click", (event) => {
+      event.preventDefault();
+      openLinkInBrowser(link);
+    });
 
     const remove = document.createElement("button");
     remove.textContent = "DEL";
@@ -538,6 +584,7 @@ function renderLinks() {
     linkList.appendChild(item);
   });
 }
+
 
 $("#link-form").addEventListener("submit", event => {
   event.preventDefault();
