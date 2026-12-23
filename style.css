@@ -402,3 +402,6 @@ button:active {
   }
 }
 
+.window.minimized {
+  display: none !important;
+}
