@@ -476,6 +476,50 @@
       </div>
     </section>
    
+<!-- RETRO SCREENSAVER -->
+<section class="window" id="window-screensaver" data-title="SCREENSAVER SETTINGS">
+  <header class="title-bar">
+    <span>🖥️ SCREENSAVER SETTINGS</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content">
+    <h2>SCREEN SAVER</h2>
+
+    <label for="screensaver-type">スクリーンセーバーの種類</label>
+    <select id="screensaver-type">
+      <option value="dvd">DVDロゴ</option>
+      <option value="stars">星空</option>
+      <option value="pipes">3Dパイプ風</option>
+    </select>
+
+    <p>起動までの時間</p>
+    <select id="screensaver-delay">
+      <option value="30">30秒</option>
+      <option value="60" selected>1分</option>
+      <option value="120">2分</option>
+      <option value="300">5分</option>
+    </select>
+
+    <p>
+      <button id="screensaver-preview">プレビュー</button>
+      <button id="screensaver-save">設定を保存</button>
+    </p>
+
+    <p id="screensaver-status">設定を選択してください。</p>
+  </div>
+</section>
+
+<!-- SCREENSAVER DISPLAY -->
+<div id="screensaver-overlay">
+  <canvas id="screensaver-canvas"></canvas>
+  <button id="screensaver-exit">終了（ESC）</button>
+</div>
+
 <!-- RETRO MEDIA PLAYER -->
 <section class="window" id="window-media" data-title="RETRO MEDIA PLAYER">
   <header class="title-bar">
