@@ -305,6 +305,49 @@
     </div>
   </div>
 </section>
+<!-- SNAKE GAME -->
+<section class="window" id="window-snake" data-title="SNAKE">
+  <header class="title-bar">
+    <span>🐍 SNAKE GAME</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content snake-content">
+    <h2>SNAKE GAME</h2>
+
+    <div class="snake-info">
+      SCORE: <span id="snake-score">0</span>
+      <span>BEST: <span id="snake-best">0</span></span>
+    </div>
+
+    <canvas id="snake-canvas" width="400" height="400"></canvas>
+
+    <p id="snake-message">STARTを押してゲーム開始！</p>
+
+    <div class="snake-controls">
+      <button id="snake-start">START / RESTART</button>
+      <button id="snake-pause">PAUSE</button>
+    </div>
+
+    <div class="snake-pad">
+      <button data-direction="up">▲</button>
+      <div>
+        <button data-direction="left">◀</button>
+        <button data-direction="down">▼</button>
+        <button data-direction="right">▶</button>
+      </div>
+    </div>
+
+    <p class="snake-help">
+      PC：矢印キーで操作<br>
+      iPad・スマホ：画面のボタンで操作
+    </p>
+  </div>
+</section>
 <!-- RETRO MUSIC -->
 <section class="window" id="window-music" data-title="RETRO MUSIC">
   <header class="title-bar">
