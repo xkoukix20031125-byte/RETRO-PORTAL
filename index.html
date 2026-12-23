@@ -545,6 +545,40 @@
   </div>
 </section>
 
+<!-- 2048 GAME -->
+<section class="window" id="window-2048" data-title="2048">
+  <header class="title-bar">
+    <span>🔢 2048 GAME</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content game2048-content">
+    <h2>2048</h2>
+
+    <div class="game2048-info">
+      <div>SCORE <span id="game2048-score">0</span></div>
+      <div>BEST <span id="game2048-best">0</span></div>
+    </div>
+
+    <p id="game2048-message">
+      同じ数字を合体させて2048を目指そう！
+    </p>
+
+    <div id="game2048-board"></div>
+
+    <button id="game2048-start">NEW GAME</button>
+
+    <p class="game2048-help">
+      PC：矢印キーで操作<br>
+      iPad：画面を上下左右にスワイプ
+    </p>
+  </div>
+</section>
+
 <!-- INTERNET BROWSER WINDOW -->
 <section class="window" id="window-browser" data-title="Internet">
   <header class="title-bar">
