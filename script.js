@@ -811,6 +811,7 @@ wallpaperCancel.addEventListener("click", () => {
 console.log("RETRO PORTAL v1.0 started!");
 
 
+
 // ==============================
 // RETRO MUSIC PLAYER
 // ==============================
@@ -827,7 +828,11 @@ console.log("RETRO PORTAL v1.0 started!");
   const durationTime = document.getElementById("music-duration");
   const volume = document.getElementById("music-volume");
 
-  // HTML側の部品がない場合は終了
+  // 再生モードボタン
+  const repeatButton = document.getElementById("music-repeat");
+  const oneRepeatButton = document.getElementById("music-one-repeat");
+  const shuffleButton = document.getElementById("music-shuffle");
+
   if (!fileInput || !playlist || !playButton) return;
 
   const audio = new Audio();
@@ -837,6 +842,31 @@ console.log("RETRO PORTAL v1.0 started!");
   let tracks = [];
   let currentIndex = -1;
   let currentUrl = null;
+
+  // 再生モード
+  let repeatMode = false;
+  let oneRepeatMode = false;
+  let shuffleMode = false;
+
+  function updateModeButtons() {
+    if (!repeatButton || !oneRepeatButton || !shuffleButton) return;
+
+    repeatButton.textContent = repeatMode
+      ? "🔁 リピート：ON"
+      : "🔁 リピート：OFF";
+
+    oneRepeatButton.textContent = oneRepeatMode
+      ? "🔂 1曲：ON"
+      : "🔂 1曲：OFF";
+
+    shuffleButton.textContent = shuffleMode
+      ? "🔀 シャッフル：ON"
+      : "🔀 シャッフル：OFF";
+
+    repeatButton.classList.toggle("active", repeatMode);
+    oneRepeatButton.classList.toggle("active", oneRepeatMode);
+    shuffleButton.classList.toggle("active", shuffleMode);
+  }
 
   // IndexedDBを開く
   function openMusicDB() {
@@ -856,23 +886,19 @@ console.log("RETRO PORTAL v1.0 started!");
     });
   }
 
-  // データを保存
   function saveTrack(track) {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction("tracks", "readwrite");
       transaction.objectStore("tracks").put(track);
-
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error);
     });
   }
 
-  // 保存済みの曲を読み込む
   function loadTracks() {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction("tracks", "readonly");
       const request = transaction.objectStore("tracks").getAll();
-
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -888,7 +914,6 @@ console.log("RETRO PORTAL v1.0 started!");
       String(secs).padStart(2, "0");
   }
 
-  
   // プレイリスト表示
   function renderPlaylist() {
     playlist.replaceChildren();
@@ -938,11 +963,7 @@ console.log("RETRO PORTAL v1.0 started!");
     const track = tracks[index];
     if (!track) return;
 
-    const confirmed = confirm(
-      "「" + track.name + "」を削除しますか？"
-    );
-
-    if (!confirmed) return;
+    if (!confirm("「" + track.name + "」を削除しますか？")) return;
 
     try {
       const wasCurrentTrack = index === currentIndex;
@@ -970,7 +991,6 @@ console.log("RETRO PORTAL v1.0 started!");
       await new Promise((resolve, reject) => {
         const transaction = db.transaction("tracks", "readwrite");
         transaction.objectStore("tracks").delete(track.id);
-
         transaction.oncomplete = resolve;
         transaction.onerror = () => reject(transaction.error);
       });
@@ -985,7 +1005,6 @@ console.log("RETRO PORTAL v1.0 started!");
       status.textContent = "削除できませんでした";
     }
   }
-
 
   // 曲を選択
   function selectTrack(index, shouldPlay = false) {
@@ -1012,9 +1031,7 @@ console.log("RETRO PORTAL v1.0 started!");
 
     renderPlaylist();
 
-    if (shouldPlay) {
-      playAudio();
-    }
+    if (shouldPlay) playAudio();
   }
 
   // 再生
@@ -1045,10 +1062,26 @@ console.log("RETRO PORTAL v1.0 started!");
   }
 
   // 次の曲
-  function nextTrack() {
+  function nextTrack(automatic = false) {
     if (tracks.length === 0) return;
 
-    const nextIndex = (currentIndex + 1) % tracks.length;
+    let nextIndex;
+
+    if (shuffleMode && tracks.length > 1) {
+      do {
+        nextIndex = Math.floor(Math.random() * tracks.length);
+      } while (nextIndex === currentIndex);
+    } else if (currentIndex < tracks.length - 1) {
+      nextIndex = currentIndex + 1;
+    } else if (!automatic || repeatMode) {
+      nextIndex = 0;
+    } else {
+      audio.pause();
+      playButton.textContent = "▶";
+      status.textContent = "PLAYLIST ENDED";
+      return;
+    }
+
     selectTrack(nextIndex, true);
   }
 
@@ -1102,6 +1135,7 @@ console.log("RETRO PORTAL v1.0 started!");
     fileInput.value = "";
   });
 
+  // 再生ボタン
   playButton.addEventListener("click", () => {
     if (audio.paused) {
       playAudio();
@@ -1111,7 +1145,35 @@ console.log("RETRO PORTAL v1.0 started!");
   });
 
   prevButton.addEventListener("click", previousTrack);
-  nextButton.addEventListener("click", nextTrack);
+  nextButton.addEventListener("click", () => nextTrack(false));
+
+  // リピートボタン
+  if (repeatButton) {
+    repeatButton.addEventListener("click", () => {
+      repeatMode = !repeatMode;
+      if (repeatMode) oneRepeatMode = false;
+      updateModeButtons();
+    });
+  }
+
+  // 1曲リピートボタン
+  if (oneRepeatButton) {
+    oneRepeatButton.addEventListener("click", () => {
+      oneRepeatMode = !oneRepeatMode;
+      if (oneRepeatMode) repeatMode = false;
+      updateModeButtons();
+    });
+  }
+
+  // シャッフルボタン
+  if (shuffleButton) {
+    shuffleButton.addEventListener("click", () => {
+      shuffleMode = !shuffleMode;
+      updateModeButtons();
+    });
+  }
+
+  updateModeButtons();
 
   // 音量
   volume.addEventListener("input", () => {
@@ -1126,7 +1188,7 @@ console.log("RETRO PORTAL v1.0 started!");
     }
   });
 
-  // 再生時間の表示
+  // 再生時間表示
   audio.addEventListener("timeupdate", () => {
     if (Number.isFinite(audio.duration) && audio.duration > 0) {
       progress.value = (audio.currentTime / audio.duration) * 100;
@@ -1139,7 +1201,15 @@ console.log("RETRO PORTAL v1.0 started!");
     durationTime.textContent = formatTime(audio.duration);
   });
 
-  audio.addEventListener("ended", nextTrack);
+  // 曲の終了時
+  audio.addEventListener("ended", () => {
+    if (oneRepeatMode) {
+      audio.currentTime = 0;
+      playAudio();
+    } else {
+      nextTrack(true);
+    }
+  });
 
   audio.addEventListener("error", () => {
     status.textContent = "この音楽ファイルを再生できません";
@@ -1171,6 +1241,7 @@ console.log("RETRO PORTAL v1.0 started!");
     if (currentUrl) URL.revokeObjectURL(currentUrl);
   });
 })();
+
 
 // ======================================
 // BAR-KEN VIRTUAL PET
