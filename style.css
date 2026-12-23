@@ -1047,3 +1047,91 @@ button:active {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+/* ======================================
+   SNAKE GAME
+====================================== */
+
+#window-snake {
+  width: min(480px, calc(100vw - 25px));
+}
+
+.snake-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 12px;
+  text-align: center;
+}
+
+.snake-content h2 {
+  margin: 0 0 10px;
+}
+
+.snake-info {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #111;
+  color: #70ff85;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+#snake-canvas {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  margin: 0 auto;
+  background: #101810;
+  border: 4px inset #888;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+#snake-message {
+  min-height: 20px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.snake-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.snake-controls button,
+.snake-pad button {
+  padding: 9px 13px;
+  background: #c0c0c0;
+  border: 2px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.snake-pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.snake-pad div {
+  display: flex;
+  gap: 8px;
+}
+
+.snake-pad button {
+  min-width: 48px;
+  min-height: 42px;
+  font-size: 18px;
+  touch-action: manipulation;
+}
+
+.snake-help {
+  font-size: 11px;
+  color: #444;
+}
