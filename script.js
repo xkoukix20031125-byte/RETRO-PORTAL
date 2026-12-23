@@ -2002,3 +2002,416 @@ console.log("RETRO PORTAL v1.0 started!");
   updateInfo();
   draw();
 })();
+
+
+/* ======================================
+   RETRO MINI GAMES - SPACE SHOOTER
+====================================== */
+
+(() => {
+  const canvas = document.getElementById("shooter-canvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  const scoreEl = document.getElementById("shooter-score");
+  const livesEl = document.getElementById("shooter-lives");
+  const messageEl = document.getElementById("shooter-message");
+
+  const startBtn = document.getElementById("shooter-start");
+  const pauseBtn = document.getElementById("shooter-pause");
+  const leftBtn = document.getElementById("shooter-left");
+  const rightBtn = document.getElementById("shooter-right");
+  const fireBtn = document.getElementById("shooter-fire");
+
+  const W = canvas.width;
+  const H = canvas.height;
+
+  let player;
+  let bullets = [];
+  let enemies = [];
+  let stars = [];
+
+  let score = 0;
+  let lives = 3;
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+  let animationId = null;
+  let lastTime = 0;
+  let enemyTimer = 0;
+  let shotTimer = 0;
+
+  let movingLeft = false;
+  let movingRight = false;
+  let firing = false;
+
+  // 星空を作る
+  function createStars() {
+    stars = [];
+
+    for (let i = 0; i < 65; i++) {
+      stars.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: Math.random() * 2 + 1,
+        speed: Math.random() * 1.5 + 0.5
+      });
+    }
+  }
+
+  function createPlayer() {
+    player = {
+      x: W / 2,
+      y: H - 55,
+      width: 32,
+      height: 34,
+      speed: 5
+    };
+  }
+
+  function updateInfo() {
+    scoreEl.textContent = score;
+    livesEl.textContent = lives;
+  }
+
+  // プレイヤーを描く
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    // エンジンの炎
+    ctx.fillStyle = "#ff9933";
+    ctx.beginPath();
+    ctx.moveTo(-7, 12);
+    ctx.lineTo(0, 27 + Math.random() * 7);
+    ctx.lineTo(7, 12);
+    ctx.fill();
+
+    // 機体
+    ctx.fillStyle = "#70ffcc";
+    ctx.beginPath();
+    ctx.moveTo(0, -19);
+    ctx.lineTo(16, 15);
+    ctx.lineTo(0, 8);
+    ctx.lineTo(-16, 15);
+    ctx.closePath();
+    ctx.fill();
+
+    // コックピット
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-4, -5, 8, 12);
+
+    ctx.restore();
+  }
+
+  // 敵を描く
+  function drawEnemy(enemy) {
+    ctx.save();
+    ctx.translate(enemy.x, enemy.y);
+
+    ctx.fillStyle = "#ff5555";
+    ctx.beginPath();
+    ctx.moveTo(-15, -9);
+    ctx.lineTo(-22, 8);
+    ctx.lineTo(-7, 5);
+    ctx.lineTo(0, 13);
+    ctx.lineTo(7, 5);
+    ctx.lineTo(22, 8);
+    ctx.lineTo(15, -9);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(-9, -3, 5, 5);
+    ctx.fillRect(4, -3, 5, 5);
+
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.fillStyle = "#050514";
+    ctx.fillRect(0, 0, W, H);
+
+    // 星空
+    stars.forEach(star => {
+      ctx.fillStyle = "#ffffff";
+      ctx.globalAlpha = 0.4 + Math.random() * 0.6;
+      ctx.fillRect(star.x, star.y, star.size, star.size);
+    });
+    ctx.globalAlpha = 1;
+
+    // プレイヤー
+    if (player) drawPlayer();
+
+    // 弾
+    bullets.forEach(bullet => {
+      ctx.fillStyle = "#70ffff";
+      ctx.fillRect(bullet.x - 3, bullet.y - 9, 6, 18);
+    });
+
+    // 敵
+    enemies.forEach(drawEnemy);
+  }
+
+  function spawnEnemy() {
+    enemies.push({
+      x: 25 + Math.random() * (W - 50),
+      y: -25,
+      speed: 1.5 + Math.random() * 1.5
+    });
+  }
+
+  function shoot() {
+    bullets.push({
+      x: player.x,
+      y: player.y - 20,
+      speed: 7
+    });
+  }
+
+  function stopGame() {
+    running = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+  }
+
+  function finishGame() {
+    stopGame();
+    gameOver = true;
+    messageEl.textContent = "GAME OVER! STARTで再挑戦！";
+  }
+
+  function update(delta) {
+    const factor = Math.min(delta / 16.67, 2);
+
+    // 星空を流す
+    stars.forEach(star => {
+      star.y += star.speed * factor;
+
+      if (star.y > H) {
+        star.y = 0;
+        star.x = Math.random() * W;
+      }
+    });
+
+    // 自機移動
+    if (movingLeft) {
+      player.x -= player.speed * factor;
+    }
+
+    if (movingRight) {
+      player.x += player.speed * factor;
+    }
+
+    player.x = Math.max(
+      18,
+      Math.min(W - 18, player.x)
+    );
+
+    // 弾を発射
+    shotTimer += delta;
+
+    if (firing && shotTimer >= 230) {
+      shoot();
+      shotTimer = 0;
+    }
+
+    // 弾の移動
+    bullets.forEach(bullet => {
+      bullet.y -= bullet.speed * factor;
+    });
+
+    bullets = bullets.filter(bullet => bullet.y > -20);
+
+    // 敵の出現
+    enemyTimer += delta;
+
+    if (enemyTimer >= 850) {
+      spawnEnemy();
+      enemyTimer = 0;
+    }
+
+    // 敵の移動
+    enemies.forEach(enemy => {
+      enemy.y += enemy.speed * factor;
+    });
+
+    // 弾と敵の衝突
+    bullets.forEach(bullet => {
+      enemies.forEach(enemy => {
+        if (
+          !bullet.hit &&
+          !enemy.hit &&
+          Math.abs(bullet.x - enemy.x) < 20 &&
+          Math.abs(bullet.y - enemy.y) < 17
+        ) {
+          bullet.hit = true;
+          enemy.hit = true;
+          score += 10;
+          updateInfo();
+        }
+      });
+    });
+
+    bullets = bullets.filter(bullet => !bullet.hit);
+    enemies = enemies.filter(enemy => !enemy.hit);
+
+    // 敵と自機の衝突・敵の通過
+    enemies.forEach(enemy => {
+      const hitPlayer =
+        Math.abs(enemy.x - player.x) < 25 &&
+        Math.abs(enemy.y - player.y) < 25;
+
+      if (hitPlayer || enemy.y > H + 20) {
+        enemy.hit = true;
+        lives--;
+        updateInfo();
+
+        if (lives <= 0) {
+          finishGame();
+        }
+      }
+    });
+
+    enemies = enemies.filter(enemy => !enemy.hit);
+  }
+
+  function loop(timestamp) {
+    if (!running) return;
+
+    const delta = lastTime
+      ? Math.min(timestamp - lastTime, 40)
+      : 16.67;
+
+    lastTime = timestamp;
+
+    update(delta);
+    draw();
+
+    if (running) {
+      animationId = requestAnimationFrame(loop);
+    }
+  }
+
+  function startGame() {
+    stopGame();
+
+    score = 0;
+    lives = 3;
+    bullets = [];
+    enemies = [];
+    enemyTimer = 0;
+    shotTimer = 0;
+    lastTime = 0;
+    gameOver = false;
+    paused = false;
+
+    movingLeft = false;
+    movingRight = false;
+    firing = false;
+
+    createPlayer();
+    createStars();
+    updateInfo();
+    draw();
+
+    running = true;
+    messageEl.textContent = "敵機を撃ち落とせ！";
+
+    animationId = requestAnimationFrame(loop);
+  }
+
+  function pauseGame() {
+    if (gameOver) return;
+
+    if (running) {
+      stopGame();
+      paused = true;
+      messageEl.textContent = "PAUSED";
+    } else if (paused) {
+      paused = false;
+      running = true;
+      lastTime = 0;
+      messageEl.textContent = "出撃再開！";
+      animationId = requestAnimationFrame(loop);
+    }
+  }
+
+  function stopMoving() {
+    movingLeft = false;
+    movingRight = false;
+    firing = false;
+  }
+
+  // キーボード操作
+  document.addEventListener("keydown", event => {
+    const gameWindow = document.getElementById("window-shooter");
+
+    if (!gameWindow || gameWindow.offsetParent === null) return;
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      movingLeft = true;
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      movingRight = true;
+    }
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      firing = true;
+    }
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.key === "ArrowLeft") movingLeft = false;
+    if (event.key === "ArrowRight") movingRight = false;
+    if (event.code === "Space") firing = false;
+  });
+
+  // iPad・スマホ操作
+  leftBtn.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    movingLeft = true;
+    movingRight = false;
+  });
+
+  rightBtn.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    movingRight = true;
+    movingLeft = false;
+  });
+
+  fireBtn.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    firing = true;
+  });
+
+  [leftBtn, rightBtn, fireBtn].forEach(button => {
+    button.addEventListener("pointerup", stopMoving);
+    button.addEventListener("pointerleave", stopMoving);
+    button.addEventListener("pointercancel", stopMoving);
+  });
+
+  startBtn.addEventListener("click", startGame);
+  pauseBtn.addEventListener("click", pauseGame);
+
+  // ゲーム一覧から開く
+  document.querySelectorAll('[data-game="shooter"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        openWindow("shooter");
+      });
+    });
+
+  createPlayer();
+  createStars();
+  updateInfo();
+  draw();
+})();
