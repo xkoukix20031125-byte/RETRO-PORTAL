@@ -758,3 +758,31 @@ button:active {
     width: calc(100vw - 20px);
   }
 }
+
+/* MUSIC PLAYLIST DELETE */
+.music-track-row {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.music-track-row .music-track {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.music-delete {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  background: #c0c0c0;
+  color: #800000;
+  border: 2px outset #eee;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.music-delete:active {
+  border-style: inset;
+}
