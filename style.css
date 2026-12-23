@@ -1216,3 +1216,88 @@ button:active {
   font-size: 11px;
   color: #444;
 }
+
+/* ======================================
+   SPACE SHOOTER
+====================================== */
+
+#window-shooter {
+  width: min(540px, calc(100vw - 25px));
+}
+
+.shooter-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 12px;
+  text-align: center;
+}
+
+.shooter-content h2 {
+  margin: 0 0 10px;
+}
+
+.shooter-info {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #080818;
+  color: #70ffcc;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+#shooter-canvas {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  background: #050514;
+  border: 4px inset #888;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+#shooter-message {
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.shooter-controls,
+.shooter-pad {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.shooter-controls button,
+.shooter-pad button {
+  padding: 9px 12px;
+  background: #c0c0c0;
+  border: 2px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.shooter-controls button:active,
+.shooter-pad button:active {
+  border-style: inset;
+}
+
+.shooter-pad button {
+  min-width: 75px;
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+#shooter-fire {
+  background: #d8a0a0;
+}
+
+.shooter-help {
+  font-size: 11px;
+  color: #444;
+}
