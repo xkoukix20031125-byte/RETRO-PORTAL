@@ -676,6 +676,7 @@ $$("[data-wallpaper]").forEach(button => {
   });
 });
 
+
 // 画像ファイルを選択
 wallpaperFile.addEventListener("change", () => {
   const file = wallpaperFile.files[0];
@@ -691,6 +692,16 @@ wallpaperFile.addEventListener("change", () => {
   const reader = new FileReader();
 
   reader.onload = () => {
+    // GIFは変換せず、そのまま保存する
+    if (file.type === "image/gif") {
+      pendingWallpaperImage = reader.result;
+
+      wallpaperStatus.textContent = "GIF壁紙を選択しました！";
+      updateWallpaperPreview();
+      return;
+    }
+
+    // GIF以外は従来どおりJPEGに変換
     const img = new Image();
 
     img.onload = () => {
@@ -726,6 +737,7 @@ wallpaperFile.addEventListener("change", () => {
 
   reader.readAsDataURL(file);
 });
+
 
 // 適用ボタン
 wallpaperApply.addEventListener("click", () => {
