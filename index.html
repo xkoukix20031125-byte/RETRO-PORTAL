@@ -116,25 +116,74 @@
       </div>
     </section>
 
-    <section class="window" id="window-games" data-title="Games">
-      <header class="title-bar">
-        <span>🎮 Games</span>
-        <div class="window-controls">
-          <button data-action="minimize">_</button>
-          <button data-action="maximize">□</button>
-          <button data-action="close">×</button>
+    
+<!-- Games -->
+<section class="window" id="window-games" data-title="RETRO CLICKER">
+  <header class="title-bar">
+    <span>🎮 RETRO CLICKER</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content">
+    <h2>🪙 RETRO CLICKER</h2>
+
+    <div class="clicker-stats">
+      <p>所持コイン</p>
+      <h1 id="clicker-coins">0</h1>
+      <p>1クリック：<span id="clicker-power">1</span> コイン</p>
+      <p>自動生産：<span id="clicker-per-second">0</span> コイン / 秒</p>
+    </div>
+
+    <div class="clicker-main">
+      <button id="clicker-button" class="clicker-button">
+        💰
+        <span>CLICK!</span>
+      </button>
+    </div>
+
+    <hr>
+
+    <h3>🛒 アップグレードショップ</h3>
+
+    <div class="upgrade-list">
+      <div class="upgrade-item">
+        <div>
+          <strong>🖱️ クリック強化</strong>
+          <p>1クリックの獲得量を増やす</p>
+          <p>レベル：<span id="click-upgrade-level">0</span></p>
         </div>
-      </header>
-      <div class="window-content">
-        <h2>CLICK GAME</h2>
-        <p>10秒間で何回クリックできるかな？</p>
-        <div class="game-score">SCORE: <span id="game-score">0</span></div>
-        <button id="game-start" class="big-button">START</button>
-        <button id="game-click" class="big-button" disabled>CLICK!</button>
-        <p id="game-message">STARTを押してね！</p>
-        <p>BEST: <span id="game-best">0</span></p>
+        <button id="buy-click-upgrade">
+          購入 <span id="click-upgrade-cost">10</span> コイン
+        </button>
       </div>
-    </section>
+
+      <div class="upgrade-item">
+        <div>
+          <strong>🤖 自動クリック</strong>
+          <p>毎秒コインを自動で獲得</p>
+          <p>レベル：<span id="auto-upgrade-level">0</span></p>
+        </div>
+        <button id="buy-auto-upgrade">
+          購入 <span id="auto-upgrade-cost">25</span> コイン
+        </button>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="clicker-footer">
+      <p>🏆 累計獲得コイン：<span id="clicker-total">0</span></p>
+      <button id="clicker-save">セーブ</button>
+      <button id="clicker-reset">データリセット</button>
+      <p id="clicker-message">クリックしてコインを集めよう！</p>
+    </div>
+  </div>
+</section>
+
 
     <section class="window" id="window-links" data-title="Internet">
       <header class="title-bar">
