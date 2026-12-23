@@ -1301,3 +1301,95 @@ button:active {
   font-size: 11px;
   color: #444;
 }
+
+/* ======================================
+   WHACK A MOLE
+====================================== */
+
+#window-mole {
+  width: min(500px, calc(100vw - 25px));
+}
+
+.mole-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 12px;
+  text-align: center;
+}
+
+.mole-content h2 {
+  margin: 0 0 10px;
+  color: #225522;
+}
+
+.mole-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 9px 5px;
+  background: #172b17;
+  color: #a7ff85;
+  font-family: monospace;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+#mole-message {
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.mole-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 15px;
+  background: #75a96b;
+  border: 4px inset #888;
+}
+
+.mole-hole {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: 3px inset #777;
+  border-radius: 50%;
+  background: #49301f;
+  font-size: clamp(30px, 8vw, 48px);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.08s;
+  touch-action: manipulation;
+}
+
+.mole-hole:active {
+  transform: scale(0.92);
+}
+
+.mole-hole.is-mole {
+  background: #b5d68b;
+  border: 3px outset #ddd;
+}
+
+.mole-controls {
+  margin: 12px 0;
+}
+
+#mole-start {
+  padding: 10px 22px;
+  background: #c0c0c0;
+  border: 3px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#mole-start:active {
+  border-style: inset;
+}
+
+.mole-help {
+  font-size: 11px;
+  color: #444;
+}
