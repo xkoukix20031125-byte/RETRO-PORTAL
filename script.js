@@ -3474,9 +3474,12 @@ console.log("RETRO PORTAL v1.0 started!");
   }
 
   function activity() {
-    if (running) return;
+  if (running) {
+    stopSaver();
+  } else {
     scheduleIdle();
   }
+}
 
   previewButton?.addEventListener("click", () => {
     startSaver(typeSelect.value);
@@ -3494,13 +3497,13 @@ console.log("RETRO PORTAL v1.0 started!");
 
   overlay.addEventListener("click", stopSaver);
 
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && running) {
-      stopSaver();
-    } else {
-      activity();
-    }
-  });
+  document.addEventListener("keydown", () => {
+  if (running) {
+    stopSaver();
+  } else {
+    activity();
+  }
+});
 
   ["mousemove", "mousedown", "touchstart", "wheel"].forEach(eventName => {
     document.addEventListener(eventName, activity, { passive: true });
