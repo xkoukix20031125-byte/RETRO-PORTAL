@@ -3241,3 +3241,289 @@ console.log("RETRO PORTAL v1.0 started!");
     tracks.forEach(track => URL.revokeObjectURL(track.url));
   });
 })();
+
+
+// RETRO SCREENSAVER ENGINE
+(() => {
+  const overlay = document.getElementById("screensaver-overlay");
+  const canvas = document.getElementById("screensaver-canvas");
+  const exitButton = document.getElementById("screensaver-exit");
+  const typeSelect = document.getElementById("screensaver-type");
+  const delaySelect = document.getElementById("screensaver-delay");
+  const previewButton = document.getElementById("screensaver-preview");
+  const saveButton = document.getElementById("screensaver-save");
+  const status = document.getElementById("screensaver-status");
+
+  if (!overlay || !canvas || !exitButton || !typeSelect || !delaySelect) return;
+
+  const ctx = canvas.getContext("2d");
+
+  let animationId = null;
+  let idleTimer = null;
+  let running = false;
+  let lastTime = 0;
+  let dvd = { x: 100, y: 100, dx: 3, dy: 2, hue: 0 };
+  let stars = [];
+  let pipes = [];
+  let width = 0;
+  let height = 0;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function makeStars() {
+    stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      z: Math.random() * 3 + 0.5
+    }));
+  }
+
+  function makePipes() {
+    pipes = [];
+    const colors = ["#ff4040", "#40ff80", "#40aaff", "#ffff40", "#d040ff"];
+
+    for (let i = 0; i < 5; i++) {
+      pipes.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        angle: Math.floor(Math.random() * 4) * Math.PI / 2,
+        color: colors[i],
+        points: []
+      });
+    }
+  }
+
+  function startSaver(type) {
+    stopSaver();
+
+    resizeCanvas();
+    overlay.classList.add("active");
+    running = true;
+    lastTime = 0;
+
+    dvd = {
+      x: width / 2,
+      y: height / 2,
+      dx: 3,
+      dy: 2,
+      hue: 0
+    };
+
+    makeStars();
+    makePipes();
+
+    if (type === "dvd") drawDVD();
+    else if (type === "stars") drawStars();
+    else drawPipes();
+
+    animationId = requestAnimationFrame(animate);
+  }
+
+  function stopSaver() {
+    running = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+
+    overlay.classList.remove("active");
+    scheduleIdle();
+  }
+
+  function drawDVD() {
+    const text = "DVD";
+    ctx.font = "bold 64px Arial";
+    const textWidth = ctx.measureText(text).width;
+    const logoWidth = textWidth + 30;
+    const logoHeight = 85;
+
+    dvd.x += dvd.dx;
+    dvd.y += dvd.dy;
+
+    if (dvd.x < 0 || dvd.x + logoWidth > width) {
+      dvd.dx *= -1;
+      dvd.hue = (dvd.hue + 65) % 360;
+      dvd.x = Math.max(0, Math.min(dvd.x, width - logoWidth));
+    }
+
+    if (dvd.y < 0 || dvd.y + logoHeight > height) {
+      dvd.dy *= -1;
+      dvd.hue = (dvd.hue + 65) % 360;
+      dvd.y = Math.max(0, Math.min(dvd.y, height - logoHeight));
+    }
+
+    ctx.fillStyle = `hsl(${dvd.hue}, 100%, 60%)`;
+    ctx.font = "bold 64px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(text, dvd.x + logoWidth / 2, dvd.y + 60);
+
+    ctx.beginPath();
+    ctx.ellipse(
+      dvd.x + logoWidth / 2,
+      dvd.y + 70,
+      42,
+      7,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.strokeStyle = `hsl(${dvd.hue}, 100%, 60%)`;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function drawStars() {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+
+    for (const star of stars) {
+      star.y += star.z * 1.5;
+
+      if (star.y > height) {
+        star.y = 0;
+        star.x = Math.random() * width;
+      }
+
+      ctx.fillStyle = "#fff";
+      ctx.globalAlpha = Math.min(1, star.z / 2);
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.z, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPipes() {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+
+    for (const pipe of pipes) {
+      if (Math.random() < 0.06) {
+        pipe.angle = Math.floor(Math.random() * 4) * Math.PI / 2;
+      }
+
+      pipe.x += Math.cos(pipe.angle) * 3;
+      pipe.y += Math.sin(pipe.angle) * 3;
+
+      if (pipe.x < 0 || pipe.x > width || pipe.y < 0 || pipe.y > height) {
+        pipe.x = Math.random() * width;
+        pipe.y = Math.random() * height;
+        pipe.points = [];
+      }
+
+      pipe.points.push({ x: pipe.x, y: pipe.y });
+
+      if (pipe.points.length > 45) pipe.points.shift();
+
+      ctx.beginPath();
+      pipe.points.forEach((point, index) => {
+        if (index === 0) ctx.moveTo(point.x, point.y);
+        else ctx.lineTo(point.x, point.y);
+      });
+
+      ctx.strokeStyle = pipe.color;
+      ctx.lineWidth = 12;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(255,255,255,0.5)";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+  }
+
+  function animate(time) {
+    if (!running) return;
+
+    const type = typeSelect.value;
+
+    if (type === "dvd") {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, width, height);
+      drawDVD();
+    } else if (type === "stars") {
+      drawStars();
+    } else {
+      drawPipes();
+    }
+
+    animationId = requestAnimationFrame(animate);
+  }
+
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+
+    if (running) return;
+
+    const delay = Number(delaySelect.value) * 1000;
+
+    idleTimer = setTimeout(() => {
+      startSaver(typeSelect.value);
+    }, delay);
+  }
+
+  function activity() {
+    if (running) return;
+    scheduleIdle();
+  }
+
+  previewButton?.addEventListener("click", () => {
+    startSaver(typeSelect.value);
+  });
+
+  saveButton?.addEventListener("click", () => {
+    localStorage.setItem("retro_saver_type", typeSelect.value);
+    localStorage.setItem("retro_saver_delay", delaySelect.value);
+
+    if (status) status.textContent = "設定を保存しました！";
+    scheduleIdle();
+  });
+
+  exitButton.addEventListener("click", stopSaver);
+
+  overlay.addEventListener("click", stopSaver);
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && running) {
+      stopSaver();
+    } else {
+      activity();
+    }
+  });
+
+  ["mousemove", "mousedown", "touchstart", "wheel"].forEach(eventName => {
+    document.addEventListener(eventName, activity, { passive: true });
+  });
+
+  window.addEventListener("resize", () => {
+    if (running) {
+      resizeCanvas();
+      makeStars();
+      makePipes();
+    }
+  });
+
+  const savedType = localStorage.getItem("retro_saver_type");
+  const savedDelay = localStorage.getItem("retro_saver_delay");
+
+  if (savedType && ["dvd", "stars", "pipes"].includes(savedType)) {
+    typeSelect.value = savedType;
+  }
+
+  if (savedDelay && ["30", "60", "120", "300"].includes(savedDelay)) {
+    delaySelect.value = savedDelay;
+  }
+
+  scheduleIdle();
+})();
