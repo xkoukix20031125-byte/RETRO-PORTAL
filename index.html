@@ -172,30 +172,62 @@
       </div>
     </section>
 
-    <section class="window" id="window-settings" data-title="Settings">
-      <header class="title-bar">
-        <span>⚙️ Settings</span>
-        <div class="window-controls">
-          <button data-action="minimize">_</button>
-          <button data-action="maximize">□</button>
-          <button data-action="close">×</button>
-        </div>
-      </header>
-      <div class="window-content">
-        <h2>Desktop Settings</h2>
-        <p>壁紙の色を変更できます。</p>
-        <div class="wallpaper-options">
-          <button data-wallpaper="#008080">Classic Teal</button>
-          <button data-wallpaper="#000080">Navy Blue</button>
-          <button data-wallpaper="#387a38">Green</button>
-          <button data-wallpaper="#704080">Purple</button>
-          <button data-wallpaper="#202020">Dark</button>
-        </div>
-        <hr>
-        <p>RETRO PORTAL v1.0</p>
-        <p>Made for the web.</p>
+    <!-- Settings -->
+<section class="window" id="window-settings" data-title="Settings">
+  <header class="title-bar">
+    <span>⚙️ Settings</span>
+
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content">
+    <h2>画面のプロパティ</h2>
+
+    <div class="property-tabs">
+      <button class="property-tab active">背景</button>
+    </div>
+
+    <div class="property-preview">
+      <div id="wallpaper-preview">
+        RETRO PORTAL
       </div>
-    </section>
+    </div>
+
+    <p>壁紙を選択してください。</p>
+
+    <div class="wallpaper-options">
+      <button data-wallpaper="#008080">Classic Teal</button>
+      <button data-wallpaper="#000080">Navy Blue</button>
+      <button data-wallpaper="#387a38">Green</button>
+      <button data-wallpaper="#704080">Purple</button>
+      <button data-wallpaper="#202020">Dark</button>
+    </div>
+
+    <hr>
+
+    <label for="wallpaper-file">
+      写真・画像ファイルを選択
+    </label>
+
+    <input
+      type="file"
+      id="wallpaper-file"
+      accept="image/*"
+    >
+
+    <p id="wallpaper-status">画像を選択してください。</p>
+
+    <div class="property-buttons">
+      <button id="wallpaper-apply">適用</button>
+      <button id="wallpaper-ok">OK</button>
+      <button id="wallpaper-cancel">キャンセル</button>
+    </div>
+  </div>
+</section>
 
     <section class="window" id="window-recycle" data-title="Recycle Bin">
       <header class="title-bar">
