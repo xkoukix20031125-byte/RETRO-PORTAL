@@ -2577,3 +2577,261 @@ console.log("RETRO PORTAL v1.0 started!");
   updateInfo();
   hideMole();
 })();
+
+
+/* ======================================
+   RETRO MINI GAMES - 2048
+====================================== */
+
+(() => {
+  const boardElement = document.getElementById("game2048-board");
+  if (!boardElement) return;
+
+  const scoreElement = document.getElementById("game2048-score");
+  const bestElement = document.getElementById("game2048-best");
+  const messageElement = document.getElementById("game2048-message");
+  const startButton = document.getElementById("game2048-start");
+
+  const BEST_KEY = "retro2048Best";
+
+  let board = [];
+  let score = 0;
+  let best = Number(localStorage.getItem(BEST_KEY)) || 0;
+  let won = false;
+  let gameEnded = false;
+
+  bestElement.textContent = best;
+
+  function updateInfo() {
+    scoreElement.textContent = score;
+    bestElement.textContent = best;
+  }
+
+  function createBoard() {
+    board = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+    score = 0;
+    won = false;
+    gameEnded = false;
+
+    addRandomTile();
+    addRandomTile();
+
+    messageElement.textContent =
+      "同じ数字を合体させて2048を目指そう！";
+
+    updateInfo();
+    render();
+  }
+
+  function addRandomTile() {
+    const empty = [];
+
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        if (board[y][x] === 0) {
+          empty.push({ x, y });
+        }
+      }
+    }
+
+    if (empty.length === 0) return;
+
+    const position = empty[Math.floor(Math.random() * empty.length)];
+
+    board[position.y][position.x] =
+      Math.random() < 0.9 ? 2 : 4;
+  }
+
+  function render() {
+    boardElement.innerHTML = "";
+
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        const value = board[y][x];
+
+        const tile = document.createElement("div");
+        tile.className = "game2048-tile";
+        tile.dataset.value = value || "0";
+        tile.textContent = value || "";
+
+        boardElement.appendChild(tile);
+      }
+    }
+
+    updateInfo();
+  }
+
+  function slideLine(line) {
+    let values = line.filter(value => value !== 0);
+    let result = [];
+    let gained = 0;
+
+    for (let i = 0; i < values.length; i++) {
+      if (values[i] === values[i + 1]) {
+        const merged = values[i] * 2;
+
+        result.push(merged);
+        gained += merged;
+        i++;
+      } else {
+        result.push(values[i]);
+      }
+    }
+
+    while (result.length < 4) {
+      result.push(0);
+    }
+
+    return { result, gained };
+  }
+
+  function move(direction) {
+    if (gameEnded) return;
+
+    const previous = JSON.stringify(board);
+    let gainedTotal = 0;
+
+    if (direction === "left" || direction === "right") {
+      for (let y = 0; y < 4; y++) {
+        let line = [...board[y]];
+
+        if (direction === "right") {
+          line.reverse();
+        }
+
+        const moved = slideLine(line);
+
+        if (direction === "right") {
+          moved.result.reverse();
+        }
+
+        board[y] = moved.result;
+        gainedTotal += moved.gained;
+      }
+    }
+
+    if (direction === "up" || direction === "down") {
+      for (let x = 0; x < 4; x++) {
+        let line = [];
+
+        for (let y = 0; y < 4; y++) {
+          line.push(board[y][x]);
+        }
+
+        if (direction === "down") {
+          line.reverse();
+        }
+
+        const moved = slideLine(line);
+
+        if (direction === "down") {
+          moved.result.reverse();
+        }
+
+        for (let y = 0; y < 4; y++) {
+          board[y][x] = moved.result[y];
+        }
+
+        gainedTotal += moved.gained;
+      }
+    }
+
+    // 動かなかった場合は何もしない
+    if (previous === JSON.stringify(board)) return;
+
+    score += gainedTotal;
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, best);
+    }
+
+    addRandomTile();
+    render();
+
+    // 2048達成
+    if (!won && board.some(row => row.includes(2048))) {
+      won = true;
+      messageElement.textContent =
+        "🎉 2048達成！おめでとう！まだ続けられるよ！";
+    }
+
+    if (!hasMoves()) {
+      gameEnded = true;
+      messageElement.textContent =
+        "GAME OVER！NEW GAMEで再挑戦！";
+    }
+  }
+
+  function hasMoves() {
+    for (let y = 0; y < 4; y++) {
+      for (let x = 0; x < 4; x++) {
+        if (board[y][x] === 0) return true;
+
+        if (x < 3 && board[y][x] === board[y][x + 1]) {
+          return true;
+        }
+
+        if (y < 3 && board[y][x] === board[y + 1][x]) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  // PCの矢印キー
+  document.addEventListener("keydown", event => {
+    const gameWindow = document.getElementById("window-2048");
+
+    if (!gameWindow || gameWindow.offsetParent === null) return;
+
+    const keys = {
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right"
+    };
+
+    if (keys[event.key]) {
+      event.preventDefault();
+      move(keys[event.key]);
+    }
+  });
+
+  // iPad・スマホのスワイプ操作
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  boardElement.addEventListener("pointerdown", event => {
+    touchStartX = event.clientX;
+    touchStartY = event.clientY;
+  });
+
+  boardElement.addEventListener("pointerup", event => {
+    const dx = event.clientX - touchStartX;
+    const dy = event.clientY - touchStartY;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+      move(dx > 0 ? "right" : "left");
+    } else {
+      move(dy > 0 ? "down" : "up");
+    }
+  });
+
+  startButton.addEventListener("click", createBoard);
+
+  // ゲーム一覧から開く
+  document.querySelectorAll('[data-game="2048"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        openWindow("2048");
+      });
+    });
+
+  createBoard();
+})();
+
