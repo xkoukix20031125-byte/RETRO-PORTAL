@@ -418,6 +418,46 @@
       </div>
     </section>
     
+<!-- BREAKOUT GAME -->
+<section class="window" id="window-breakout" data-title="BREAKOUT">
+  <header class="title-bar">
+    <span>🧱 BREAKOUT GAME</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content breakout-content">
+    <h2>BREAKOUT</h2>
+
+    <div class="breakout-info">
+      <span>SCORE: <span id="breakout-score">0</span></span>
+      <span>残機: <span id="breakout-lives">3</span></span>
+    </div>
+
+    <canvas id="breakout-canvas" width="480" height="400"></canvas>
+
+    <p id="breakout-message">STARTを押してゲーム開始！</p>
+
+    <div class="breakout-controls">
+      <button id="breakout-start">START / RESTART</button>
+      <button id="breakout-pause">PAUSE</button>
+    </div>
+
+    <div class="breakout-pad">
+      <button id="breakout-left">◀ 左</button>
+      <button id="breakout-right">右 ▶</button>
+    </div>
+
+    <p class="breakout-help">
+      PC：← → キーで操作<br>
+      iPad：画面の左右ボタンで操作
+    </p>
+  </div>
+</section>
+
 <!-- INTERNET BROWSER WINDOW -->
 <section class="window" id="window-browser" data-title="Internet">
   <header class="title-bar">
