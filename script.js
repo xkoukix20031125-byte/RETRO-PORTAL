@@ -2417,94 +2417,163 @@ console.log("RETRO PORTAL v1.0 started!");
 })();
 
 
+
 /* ======================================
-   WHACK A MOLE
+   RETRO MINI GAMES - WHACK A MOLE
 ====================================== */
 
-#window-mole {
-  width: min(500px, calc(100vw - 25px));
-}
+(() => {
+  const holes = document.querySelectorAll("#window-mole .mole-hole");
+  if (!holes.length) return;
 
-.mole-content {
-  background: #c0c0c0;
-  color: #111;
-  padding: 12px;
-  text-align: center;
-}
+  const scoreEl = document.getElementById("mole-score");
+  const timeEl = document.getElementById("mole-time");
+  const bestEl = document.getElementById("mole-best");
+  const messageEl = document.getElementById("mole-message");
+  const startBtn = document.getElementById("mole-start");
 
-.mole-content h2 {
-  margin: 0 0 10px;
-  color: #225522;
-}
+  const BEST_KEY = "retroMoleBest";
 
-.mole-info {
-  display: flex;
-  justify-content: space-between;
-  gap: 5px;
-  padding: 9px 5px;
-  background: #172b17;
-  color: #a7ff85;
-  font-family: monospace;
-  font-weight: bold;
-  font-size: 12px;
-}
+  let score = 0;
+  let timeLeft = 30;
+  let best = Number(localStorage.getItem(BEST_KEY)) || 0;
 
-#mole-message {
-  min-height: 20px;
-  font-size: 13px;
-  font-weight: bold;
-}
+  let activeHole = -1;
+  let running = false;
+  let gameTimer = null;
+  let moleTimer = null;
+  let moleDuration = 850;
 
-.mole-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  padding: 15px;
-  background: #75a96b;
-  border: 4px inset #888;
-}
+  bestEl.textContent = best;
 
-.mole-hole {
-  aspect-ratio: 1;
-  min-width: 0;
-  border: 3px inset #777;
-  border-radius: 50%;
-  background: #49301f;
-  font-size: clamp(30px, 8vw, 48px);
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: transform 0.08s;
-  touch-action: manipulation;
-}
+  function updateInfo() {
+    scoreEl.textContent = score;
+    timeEl.textContent = timeLeft;
+    bestEl.textContent = best;
+  }
 
-.mole-hole:active {
-  transform: scale(0.92);
-}
+  function hideMole() {
+    activeHole = -1;
 
-.mole-hole.is-mole {
-  background: #b5d68b;
-  border: 3px outset #ddd;
-}
+    holes.forEach(hole => {
+      hole.textContent = "🕳️";
+      hole.classList.remove("is-mole");
+    });
+  }
 
-.mole-controls {
-  margin: 12px 0;
-}
+  function showMole() {
+    if (!running) return;
 
-#mole-start {
-  padding: 10px 22px;
-  background: #c0c0c0;
-  border: 3px outset white;
-  font-weight: bold;
-  cursor: pointer;
-}
+    hideMole();
 
-#mole-start:active {
-  border-style: inset;
-}
+    const nextHole = Math.floor(Math.random() * holes.length);
 
-.mole-help {
-  font-size: 11px;
-  color: #444;
-}
+    activeHole = nextHole;
+
+    holes[nextHole].textContent = "🐹";
+    holes[nextHole].classList.add("is-mole");
+
+    // 一定時間で隠れる
+    moleTimer = setTimeout(() => {
+      if (!running) return;
+
+      hideMole();
+      showMole();
+    }, moleDuration);
+  }
+
+  function stopGame() {
+    running = false;
+
+    clearInterval(gameTimer);
+    clearTimeout(moleTimer);
+
+    gameTimer = null;
+    moleTimer = null;
+
+    hideMole();
+  }
+
+  function finishGame() {
+    stopGame();
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, best);
+      messageEl.textContent = "🏆 NEW RECORD! 新記録！";
+    } else {
+      messageEl.textContent = "TIME UP! スコア：" + score;
+    }
+
+    updateInfo();
+  }
+
+  function startGame() {
+    stopGame();
+
+    score = 0;
+    timeLeft = 30;
+    moleDuration = 850;
+
+    running = true;
+
+    updateInfo();
+    messageEl.textContent = "モグラをたくさん叩こう！";
+
+    showMole();
+
+    gameTimer = setInterval(() => {
+      timeLeft--;
+      updateInfo();
+
+      // スコアに応じて少しずつ難しくする
+      if (score >= 100) {
+        moleDuration = 550;
+      } else if (score >= 50) {
+        moleDuration = 700;
+      }
+
+      if (timeLeft <= 0) {
+        finishGame();
+      }
+    }, 1000);
+  }
+
+  function hitMole(index) {
+    if (!running) return;
+
+    if (index === activeHole) {
+      score += 10;
+
+      updateInfo();
+
+      clearTimeout(moleTimer);
+      hideMole();
+
+      messageEl.textContent = "HIT! +10点";
+
+      // 連続で同じ場所に出ないようにする
+      showMole();
+    } else {
+      messageEl.textContent = "おしい！";
+    }
+  }
+
+  holes.forEach((hole, index) => {
+    hole.addEventListener("click", () => {
+      hitMole(index);
+    });
+  });
+
+  startBtn.addEventListener("click", startGame);
+
+  document.querySelectorAll('[data-game="mole"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        openWindow("mole");
+      });
+    });
+
+  updateInfo();
+  hideMole();
+})();
