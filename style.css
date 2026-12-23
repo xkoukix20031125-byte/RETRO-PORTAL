@@ -612,3 +612,149 @@ button:active {
     width: 100%;
   }
 }
+
+/* ==============================
+   RETRO MUSIC PLAYER
+============================== */
+
+#window-music {
+  width: min(460px, calc(100vw - 30px));
+}
+
+.retro-music {
+  background: #c0c0c0;
+  color: #111;
+  padding: 14px;
+  font-family: "MS Gothic", monospace;
+}
+
+.retro-music h2 {
+  text-align: center;
+  font-size: 20px;
+  margin: 4px 0 14px;
+  color: #000080;
+  text-shadow: 1px 1px #fff;
+}
+
+.retro-music h3 {
+  margin: 14px 0 8px;
+  border-bottom: 2px solid #808080;
+  padding-bottom: 5px;
+}
+
+.music-display {
+  background: #111;
+  color: #00ff99;
+  padding: 16px;
+  border: 4px ridge #888;
+  text-align: center;
+}
+
+#music-cover {
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+  display: grid;
+  place-items: center;
+  background: #001c26;
+  border: 3px inset #555;
+  color: #00ff99;
+  font-size: 48px;
+  box-shadow: 0 0 12px #00ff99;
+}
+
+#music-title {
+  display: block;
+  color: #00ff99;
+  overflow-wrap: anywhere;
+  margin-bottom: 6px;
+}
+
+#music-status {
+  color: #aaa;
+  font-size: 12px;
+}
+
+#music-progress,
+#music-volume {
+  width: 100%;
+  accent-color: #00aa66;
+  cursor: pointer;
+}
+
+.music-time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #00ff99;
+}
+
+.music-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.music-controls button {
+  min-width: 55px;
+  padding: 9px;
+  background: #c0c0c0;
+  color: #000;
+  border: 3px outset #eee;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.music-controls button:active {
+  border-style: inset;
+}
+
+.retro-music label {
+  display: block;
+  margin: 10px 0 5px;
+  font-weight: bold;
+}
+
+#music-files {
+  width: 100%;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+#music-playlist {
+  max-height: 180px;
+  overflow-y: auto;
+  background: #222;
+  border: 3px inset #888;
+  padding: 5px;
+}
+
+.music-track {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  margin-bottom: 3px;
+  text-align: left;
+  background: #333;
+  color: #ddd;
+  border: 1px solid #666;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.music-track:hover {
+  background: #555;
+}
+
+.music-track.active {
+  background: #004b35;
+  color: #00ff99;
+  border-color: #00ff99;
+}
+
+@media (max-width: 600px) {
+  #window-music {
+    width: calc(100vw - 20px);
+  }
+}
