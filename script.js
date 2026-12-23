@@ -751,3 +751,294 @@ wallpaperCancel.addEventListener("click", () => {
 
 console.log("RETRO PORTAL v1.0 started!");
 
+
+// ==============================
+// RETRO MUSIC PLAYER
+// ==============================
+(() => {
+  const fileInput = document.getElementById("music-files");
+  const playlist = document.getElementById("music-playlist");
+  const title = document.getElementById("music-title");
+  const status = document.getElementById("music-status");
+  const playButton = document.getElementById("music-play");
+  const prevButton = document.getElementById("music-prev");
+  const nextButton = document.getElementById("music-next");
+  const progress = document.getElementById("music-progress");
+  const currentTime = document.getElementById("music-current");
+  const durationTime = document.getElementById("music-duration");
+  const volume = document.getElementById("music-volume");
+
+  // HTML側の部品がない場合は終了
+  if (!fileInput || !playlist || !playButton) return;
+
+  const audio = new Audio();
+  audio.volume = Number(volume.value);
+
+  let db;
+  let tracks = [];
+  let currentIndex = -1;
+  let currentUrl = null;
+
+  // IndexedDBを開く
+  function openMusicDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open("retro_music_db", 1);
+
+      request.onupgradeneeded = () => {
+        const database = request.result;
+
+        if (!database.objectStoreNames.contains("tracks")) {
+          database.createObjectStore("tracks", { keyPath: "id" });
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  // データを保存
+  function saveTrack(track) {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("tracks", "readwrite");
+      transaction.objectStore("tracks").put(track);
+
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error);
+    });
+  }
+
+  // 保存済みの曲を読み込む
+  function loadTracks() {
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction("tracks", "readonly");
+      const request = transaction.objectStore("tracks").getAll();
+
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  function formatTime(seconds) {
+    if (!Number.isFinite(seconds)) return "00:00";
+
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+
+    return String(minutes).padStart(2, "0") + ":" +
+      String(secs).padStart(2, "0");
+  }
+
+  // プレイリスト表示
+  function renderPlaylist() {
+    playlist.replaceChildren();
+
+    if (tracks.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "曲がまだ登録されていません。";
+      playlist.appendChild(message);
+      return;
+    }
+
+    tracks.forEach((track, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "music-track";
+      button.textContent = (index + 1) + ". " + track.name;
+
+      if (index === currentIndex) {
+        button.classList.add("active");
+      }
+
+      button.addEventListener("click", () => {
+        selectTrack(index, true);
+      });
+
+      playlist.appendChild(button);
+    });
+  }
+
+  // 曲を選択
+  function selectTrack(index, shouldPlay = false) {
+    if (index < 0 || index >= tracks.length) return;
+
+    currentIndex = index;
+    const track = tracks[index];
+
+    audio.pause();
+
+    if (currentUrl) {
+      URL.revokeObjectURL(currentUrl);
+    }
+
+    currentUrl = URL.createObjectURL(track.blob);
+    audio.src = currentUrl;
+    audio.load();
+
+    title.textContent = track.name;
+    status.textContent = "曲を選択しました";
+    progress.value = 0;
+    currentTime.textContent = "00:00";
+    durationTime.textContent = "00:00";
+
+    renderPlaylist();
+
+    if (shouldPlay) {
+      playAudio();
+    }
+  }
+
+  // 再生
+  async function playAudio() {
+    if (tracks.length === 0) {
+      status.textContent = "先に音楽ファイルを追加してください";
+      return;
+    }
+
+    if (currentIndex === -1) {
+      selectTrack(0);
+    }
+
+    try {
+      await audio.play();
+      playButton.textContent = "Ⅱ";
+      status.textContent = "NOW PLAYING";
+    } catch (error) {
+      status.textContent = "再生ボタンをもう一度押してください";
+    }
+  }
+
+  // 一時停止
+  function pauseAudio() {
+    audio.pause();
+    playButton.textContent = "▶";
+    status.textContent = "PAUSED";
+  }
+
+  // 次の曲
+  function nextTrack() {
+    if (tracks.length === 0) return;
+
+    const nextIndex = (currentIndex + 1) % tracks.length;
+    selectTrack(nextIndex, true);
+  }
+
+  // 前の曲
+  function previousTrack() {
+    if (tracks.length === 0) return;
+
+    const previousIndex =
+      (currentIndex - 1 + tracks.length) % tracks.length;
+
+    selectTrack(previousIndex, true);
+  }
+
+  // 音楽ファイル追加
+  fileInput.addEventListener("change", async () => {
+    const files = Array.from(fileInput.files || [])
+      .filter(file => file.type.startsWith("audio/"));
+
+    if (files.length === 0) {
+      status.textContent = "音楽ファイルを選択してください";
+      return;
+    }
+
+    status.textContent = "音楽を保存しています...";
+
+    try {
+      for (const file of files) {
+        const id = window.crypto?.randomUUID
+          ? crypto.randomUUID()
+          : Date.now() + "-" + Math.random();
+
+        await saveTrack({
+          id,
+          name: file.name,
+          type: file.type,
+          blob: file,
+          addedAt: Date.now()
+        });
+      }
+
+      tracks = await loadTracks();
+      tracks.sort((a, b) => a.addedAt - b.addedAt);
+
+      renderPlaylist();
+      status.textContent = files.length + "曲を追加しました";
+    } catch (error) {
+      console.error("Music save error:", error);
+      status.textContent = "保存できませんでした。空き容量を確認してください";
+    }
+
+    fileInput.value = "";
+  });
+
+  playButton.addEventListener("click", () => {
+    if (audio.paused) {
+      playAudio();
+    } else {
+      pauseAudio();
+    }
+  });
+
+  prevButton.addEventListener("click", previousTrack);
+  nextButton.addEventListener("click", nextTrack);
+
+  // 音量
+  volume.addEventListener("input", () => {
+    audio.volume = Number(volume.value);
+  });
+
+  // 再生位置
+  progress.addEventListener("input", () => {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      audio.currentTime =
+        (Number(progress.value) / 100) * audio.duration;
+    }
+  });
+
+  // 再生時間の表示
+  audio.addEventListener("timeupdate", () => {
+    if (Number.isFinite(audio.duration) && audio.duration > 0) {
+      progress.value = (audio.currentTime / audio.duration) * 100;
+    }
+
+    currentTime.textContent = formatTime(audio.currentTime);
+  });
+
+  audio.addEventListener("loadedmetadata", () => {
+    durationTime.textContent = formatTime(audio.duration);
+  });
+
+  audio.addEventListener("ended", nextTrack);
+
+  audio.addEventListener("error", () => {
+    status.textContent = "この音楽ファイルを再生できません";
+    playButton.textContent = "▶";
+  });
+
+  // 起動時に保存済みの曲を読み込む
+  async function initializeMusic() {
+    try {
+      db = await openMusicDB();
+      tracks = await loadTracks();
+      tracks.sort((a, b) => a.addedAt - b.addedAt);
+
+      renderPlaylist();
+
+      if (tracks.length > 0) {
+        selectTrack(0);
+        status.textContent = tracks.length + "曲を読み込みました";
+      }
+    } catch (error) {
+      console.error("Music database error:", error);
+      status.textContent = "音楽データを読み込めませんでした";
+    }
+  }
+
+  initializeMusic();
+
+  window.addEventListener("beforeunload", () => {
+    if (currentUrl) URL.revokeObjectURL(currentUrl);
+  });
+})();
