@@ -955,3 +955,95 @@ button:active {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
 }
+/* ======================================
+   RETRO MINI GAMES
+====================================== */
+
+#window-minigames {
+  width: min(650px, calc(100vw - 30px));
+}
+
+.minigames-content {
+  background: #c0c0c0;
+  padding: 12px;
+  color: #111;
+}
+
+.minigames-header {
+  text-align: center;
+  background: #183b35;
+  color: #a7ffce;
+  padding: 15px 8px;
+  border: 3px inset #888;
+  margin-bottom: 12px;
+}
+
+.minigames-header h2 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.minigames-header p {
+  margin: 5px 0;
+  font-size: 12px;
+}
+
+.minigames-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.minigame-card {
+  min-width: 0;
+  min-height: 125px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 4px;
+  color: #111;
+  background: #d4d0c8;
+  border: 3px outset #fff;
+  cursor: pointer;
+}
+
+.minigame-card:active {
+  border-style: inset;
+}
+
+.minigame-card span {
+  font-size: 38px;
+}
+
+.minigame-card strong {
+  font-size: 11px;
+  text-align: center;
+}
+
+.minigame-card small {
+  font-size: 11px;
+}
+
+.minigame-card:hover {
+  background: #e7e4dc;
+}
+
+.minigames-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px;
+  border: 2px inset #888;
+  background: #ddd;
+  font-size: 10px;
+}
+
+@media (max-width: 500px) {
+  .minigames-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
