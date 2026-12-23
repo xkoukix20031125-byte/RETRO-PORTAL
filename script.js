@@ -3148,3 +3148,96 @@ console.log("RETRO PORTAL v1.0 started!");
 
   createBoard();
 })();
+
+
+// RETRO MEDIA PLAYER
+(() => {
+  const fileInput = document.getElementById("media-files");
+  const video = document.getElementById("media-video");
+  const playlist = document.getElementById("media-playlist");
+  const status = document.getElementById("media-status");
+
+  if (!fileInput || !video || !playlist || !status) return;
+
+  let tracks = [];
+  let currentIndex = -1;
+
+  function loadVideo(index) {
+    if (index < 0 || index >= tracks.length) return;
+
+    currentIndex = index;
+    const track = tracks[index];
+
+    video.pause();
+    video.src = track.url;
+    video.load();
+
+    status.textContent = "再生準備中：" + track.name;
+    renderPlaylist();
+  }
+
+  function renderPlaylist() {
+    playlist.innerHTML = "";
+
+    tracks.forEach((track, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent =
+        (index === currentIndex ? "▶ " : "") + track.name;
+
+      button.style.display = "block";
+      button.style.width = "100%";
+      button.style.margin = "4px 0";
+      button.style.padding = "8px";
+      button.style.textAlign = "left";
+      button.style.cursor = "pointer";
+
+      button.addEventListener("click", () => {
+        loadVideo(index);
+      });
+
+      playlist.appendChild(button);
+    });
+  }
+
+  fileInput.addEventListener("change", () => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+
+    tracks.forEach(track => URL.revokeObjectURL(track.url));
+
+    tracks = Array.from(fileInput.files)
+      .filter(file => file.type.startsWith("video/"))
+      .map(file => ({
+        name: file.name,
+        url: URL.createObjectURL(file)
+      }));
+
+    currentIndex = -1;
+    renderPlaylist();
+
+    if (tracks.length > 0) {
+      loadVideo(0);
+      status.textContent =
+        tracks.length + "本の動画を読み込みました";
+    } else {
+      status.textContent = "動画ファイルを選択してください";
+    }
+  });
+
+  video.addEventListener("loadedmetadata", () => {
+    if (currentIndex >= 0) {
+      status.textContent = tracks[currentIndex].name;
+    }
+  });
+
+  video.addEventListener("error", () => {
+    status.textContent =
+      "動画を再生できません。MP4の形式や動画ファイルを確認してください。";
+  });
+
+  window.addEventListener("beforeunload", () => {
+    tracks.forEach(track => URL.revokeObjectURL(track.url));
+  });
+})();
