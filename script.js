@@ -1621,3 +1621,384 @@ console.log("RETRO PORTAL v1.0 started!");
   draw();
 })();
 
+
+/* ======================================
+   RETRO MINI GAMES - BREAKOUT
+====================================== */
+
+(() => {
+  const canvas = document.getElementById("breakout-canvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  const scoreEl = document.getElementById("breakout-score");
+  const livesEl = document.getElementById("breakout-lives");
+  const messageEl = document.getElementById("breakout-message");
+
+  const startBtn = document.getElementById("breakout-start");
+  const pauseBtn = document.getElementById("breakout-pause");
+  const leftBtn = document.getElementById("breakout-left");
+  const rightBtn = document.getElementById("breakout-right");
+
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const paddle = {
+    width: 85,
+    height: 12,
+    x: (W - 85) / 2,
+    y: H - 30,
+    speed: 7
+  };
+
+  const ball = {
+    x: W / 2,
+    y: H - 50,
+    radius: 7,
+    dx: 3,
+    dy: -4
+  };
+
+  const BRICK_ROWS = 5;
+  const BRICK_COLS = 8;
+  const BRICK_WIDTH = 52;
+  const BRICK_HEIGHT = 17;
+  const BRICK_GAP = 6;
+  const BRICK_TOP = 45;
+  const BRICK_LEFT = 15;
+
+  const colors = [
+    "#ff5555",
+    "#ff9955",
+    "#ffee55",
+    "#55dd77",
+    "#55aaff"
+  ];
+
+  let bricks = [];
+  let score = 0;
+  let lives = 3;
+  let running = false;
+  let paused = false;
+  let gameOver = false;
+  let animationId = null;
+  let movingLeft = false;
+  let movingRight = false;
+  let lastTime = 0;
+
+  function createBricks() {
+    bricks = [];
+
+    for (let row = 0; row < BRICK_ROWS; row++) {
+      for (let col = 0; col < BRICK_COLS; col++) {
+        bricks.push({
+          x: BRICK_LEFT + col * (BRICK_WIDTH + BRICK_GAP),
+          y: BRICK_TOP + row * (BRICK_HEIGHT + BRICK_GAP),
+          alive: true,
+          color: colors[row]
+        });
+      }
+    }
+  }
+
+  function updateInfo() {
+    scoreEl.textContent = score;
+    livesEl.textContent = lives;
+  }
+
+  function draw() {
+    ctx.fillStyle = "#101020";
+    ctx.fillRect(0, 0, W, H);
+
+    // ブロック
+    bricks.forEach(brick => {
+      if (!brick.alive) return;
+
+      ctx.fillStyle = brick.color;
+      ctx.fillRect(
+        brick.x,
+        brick.y,
+        BRICK_WIDTH,
+        BRICK_HEIGHT
+      );
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.strokeRect(
+        brick.x,
+        brick.y,
+        BRICK_WIDTH,
+        BRICK_HEIGHT
+      );
+    });
+
+    // パドル
+    ctx.fillStyle = "#70ffcc";
+    ctx.fillRect(
+      paddle.x,
+      paddle.y,
+      paddle.width,
+      paddle.height
+    );
+
+    // ボール
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function stopGame() {
+    running = false;
+    paused = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+  }
+
+  function resetBall() {
+    ball.x = W / 2;
+    ball.y = H - 50;
+    ball.dx = 3;
+    ball.dy = -4;
+
+    paddle.x = (W - paddle.width) / 2;
+  }
+
+  function finishGame(won) {
+    stopGame();
+    gameOver = true;
+
+    messageEl.textContent = won
+      ? "🎉 STAGE CLEAR! 全ブロック破壊！"
+      : "GAME OVER! STARTで再挑戦！";
+  }
+
+  function update(delta) {
+    const factor = Math.min(delta / 16.67, 2);
+
+    if (movingLeft) {
+      paddle.x -= paddle.speed * factor;
+    }
+
+    if (movingRight) {
+      paddle.x += paddle.speed * factor;
+    }
+
+    paddle.x = Math.max(
+      0,
+      Math.min(W - paddle.width, paddle.x)
+    );
+
+    ball.x += ball.dx * factor;
+    ball.y += ball.dy * factor;
+
+    // 左右の壁
+    if (
+      ball.x - ball.radius < 0 ||
+      ball.x + ball.radius > W
+    ) {
+      ball.dx *= -1;
+      ball.x = Math.max(
+        ball.radius,
+        Math.min(W - ball.radius, ball.x)
+      );
+    }
+
+    // 上の壁
+    if (ball.y - ball.radius < 0) {
+      ball.dy = Math.abs(ball.dy);
+      ball.y = ball.radius;
+    }
+
+    // パドルとの衝突
+    if (
+      ball.dy > 0 &&
+      ball.y + ball.radius >= paddle.y &&
+      ball.y - ball.radius <= paddle.y + paddle.height &&
+      ball.x >= paddle.x &&
+      ball.x <= paddle.x + paddle.width
+    ) {
+      const hit =
+        (ball.x - (paddle.x + paddle.width / 2)) /
+        (paddle.width / 2);
+
+      ball.dx = hit * 5;
+      ball.dy = -Math.max(3.5, Math.abs(ball.dy));
+      ball.y = paddle.y - ball.radius;
+    }
+
+    // ブロックとの衝突
+    for (const brick of bricks) {
+      if (!brick.alive) continue;
+
+      if (
+        ball.x + ball.radius > brick.x &&
+        ball.x - ball.radius < brick.x + BRICK_WIDTH &&
+        ball.y + ball.radius > brick.y &&
+        ball.y - ball.radius < brick.y + BRICK_HEIGHT
+      ) {
+        brick.alive = false;
+        ball.dy *= -1;
+        score += 10;
+        updateInfo();
+        break;
+      }
+    }
+
+    // 全ブロック破壊
+    if (bricks.every(brick => !brick.alive)) {
+      finishGame(true);
+      return;
+    }
+
+    // ボールを落とした
+    if (ball.y - ball.radius > H) {
+      lives--;
+      updateInfo();
+
+      if (lives <= 0) {
+        finishGame(false);
+        return;
+      }
+
+      resetBall();
+      messageEl.textContent = "残機が減った！続けよう！";
+    }
+  }
+
+  function loop(timestamp) {
+    if (!running) return;
+
+    const delta = lastTime
+      ? Math.min(timestamp - lastTime, 40)
+      : 16.67;
+
+    lastTime = timestamp;
+
+    update(delta);
+    draw();
+
+    if (running) {
+      animationId = requestAnimationFrame(loop);
+    }
+  }
+
+  function startGame() {
+    stopGame();
+
+    score = 0;
+    lives = 3;
+    gameOver = false;
+    paused = false;
+    lastTime = 0;
+
+    createBricks();
+    resetBall();
+    updateInfo();
+    draw();
+
+    running = true;
+    messageEl.textContent = "ブロックを全部壊そう！";
+
+    animationId = requestAnimationFrame(loop);
+  }
+
+  function pauseGame() {
+    if (gameOver) return;
+
+    if (running) {
+      stopGame();
+      paused = true;
+      messageEl.textContent = "PAUSED";
+    } else if (paused) {
+      paused = false;
+      running = true;
+      lastTime = 0;
+      messageEl.textContent = "ゲーム再開！";
+      animationId = requestAnimationFrame(loop);
+    }
+  }
+
+  function moveLeft() {
+    movingLeft = true;
+    movingRight = false;
+  }
+
+  function moveRight() {
+    movingRight = true;
+    movingLeft = false;
+  }
+
+  function stopMoving() {
+    movingLeft = false;
+    movingRight = false;
+  }
+
+  document.addEventListener("keydown", event => {
+    const gameWindow = document.getElementById("window-breakout");
+
+    if (!gameWindow || gameWindow.offsetParent === null) return;
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      moveLeft();
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      moveRight();
+    }
+  });
+
+  document.addEventListener("keyup", event => {
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      stopMoving();
+    }
+  });
+
+  leftBtn.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    moveLeft();
+  });
+
+  rightBtn.addEventListener("pointerdown", event => {
+    event.preventDefault();
+    moveRight();
+  });
+
+  [leftBtn, rightBtn].forEach(button => {
+    button.addEventListener("pointerup", stopMoving);
+    button.addEventListener("pointerleave", stopMoving);
+    button.addEventListener("pointercancel", stopMoving);
+  });
+
+  canvas.addEventListener("pointermove", event => {
+    if (!running) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scale = W / rect.width;
+    const pointerX = (event.clientX - rect.left) * scale;
+
+    paddle.x = Math.max(
+      0,
+      Math.min(W - paddle.width, pointerX - paddle.width / 2)
+    );
+  });
+
+  startBtn.addEventListener("click", startGame);
+  pauseBtn.addEventListener("click", pauseGame);
+
+  document.querySelectorAll('[data-game="breakout"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        openWindow("breakout");
+      });
+    });
+
+  createBricks();
+  updateInfo();
+  draw();
+})();
