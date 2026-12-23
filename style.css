@@ -405,3 +405,100 @@ button:active {
 .window.minimized {
   display: none !important;
 }
+/* Wallpaper Properties */
+.property-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 12px 0 8px;
+  border-bottom: 1px solid #777;
+}
+
+.property-tab {
+  padding: 6px 18px;
+  border: 2px outset #ddd;
+  background: #c0c0c0;
+  color: #000;
+  font-weight: bold;
+}
+
+.property-tab.active {
+  border-bottom: 2px solid #c0c0c0;
+}
+
+.property-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  background: #808080;
+  border: 2px inset #ddd;
+  margin-bottom: 12px;
+}
+
+#wallpaper-preview {
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: #008080;
+  background-size: cover;
+  background-position: center;
+  border: 2px inset #ddd;
+  text-shadow: 1px 1px 3px #000;
+}
+
+.wallpaper-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.wallpaper-options button {
+  padding: 7px 10px;
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #fff;
+  cursor: pointer;
+}
+
+.wallpaper-options button:active,
+.property-buttons button:active {
+  border-style: inset;
+}
+
+#wallpaper-file {
+  display: block;
+  max-width: 100%;
+  margin-top: 10px;
+  color: #000;
+}
+
+#wallpaper-status {
+  font-size: 12px;
+  margin: 8px 0;
+}
+
+.property-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid #888;
+}
+
+.property-buttons button {
+  min-width: 65px;
+  padding: 6px 12px;
+  background: #c0c0c0;
+  color: #000;
+  border: 2px outset #fff;
+  cursor: pointer;
+}
