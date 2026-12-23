@@ -1344,3 +1344,280 @@ console.log("RETRO PORTAL v1.0 started!");
   }, 60000);
 
 })();
+
+
+/* ======================================
+   RETRO MINI GAMES - SNAKE
+====================================== */
+
+(() => {
+  const canvas = document.getElementById("snake-canvas");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  const scoreElement = document.getElementById("snake-score");
+  const bestElement = document.getElementById("snake-best");
+  const messageElement = document.getElementById("snake-message");
+
+  const startButton = document.getElementById("snake-start");
+  const pauseButton = document.getElementById("snake-pause");
+
+  const SIZE = 20;
+  const CELLS = canvas.width / SIZE;
+  const STORAGE_KEY = "retroSnakeBest";
+
+  let snake = [];
+  let food = {};
+  let direction = "right";
+  let nextDirection = "right";
+  let score = 0;
+  let best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+  let timer = null;
+  let running = false;
+  let gameOver = false;
+
+  bestElement.textContent = best;
+
+  function randomFood() {
+    let position;
+
+    do {
+      position = {
+        x: Math.floor(Math.random() * CELLS),
+        y: Math.floor(Math.random() * CELLS)
+      };
+    } while (snake.some(part =>
+      part.x === position.x && part.y === position.y
+    ));
+
+    return position;
+  }
+
+  function draw() {
+    ctx.fillStyle = "#101810";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 背景グリッド
+    ctx.strokeStyle = "#1c2b1c";
+
+    for (let i = 0; i <= CELLS; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * SIZE, 0);
+      ctx.lineTo(i * SIZE, canvas.height);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(0, i * SIZE);
+      ctx.lineTo(canvas.width, i * SIZE);
+      ctx.stroke();
+    }
+
+    // エサ
+    ctx.fillStyle = "#ff5555";
+    ctx.fillRect(
+      food.x * SIZE + 3,
+      food.y * SIZE + 3,
+      SIZE - 6,
+      SIZE - 6
+    );
+
+    // ヘビ
+    snake.forEach((part, index) => {
+      ctx.fillStyle = index === 0 ? "#a7ff65" : "#42bd55";
+
+      ctx.fillRect(
+        part.x * SIZE + 1,
+        part.y * SIZE + 1,
+        SIZE - 2,
+        SIZE - 2
+      );
+    });
+
+    // 頭の目
+    if (snake.length > 0) {
+      const head = snake[0];
+
+      ctx.fillStyle = "#101810";
+
+      if (direction === "right" || direction === "left") {
+        const eyeX = direction === "right" ? 14 : 4;
+        ctx.fillRect(head.x * SIZE + eyeX, head.y * SIZE + 5, 3, 3);
+        ctx.fillRect(head.x * SIZE + eyeX, head.y * SIZE + 12, 3, 3);
+      } else {
+        const eyeY = direction === "down" ? 14 : 4;
+        ctx.fillRect(head.x * SIZE + 5, head.y * SIZE + eyeY, 3, 3);
+        ctx.fillRect(head.x * SIZE + 12, head.y * SIZE + eyeY, 3, 3);
+      }
+    }
+  }
+
+  function updateScore() {
+    scoreElement.textContent = score;
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function endGame() {
+    running = false;
+    gameOver = true;
+    stopTimer();
+
+    if (score > best) {
+      best = score;
+      localStorage.setItem(STORAGE_KEY, best);
+      bestElement.textContent = best;
+      messageElement.textContent = "NEW RECORD! 新記録！";
+    } else {
+      messageElement.textContent = "GAME OVER! STARTで再挑戦！";
+    }
+  }
+
+  function tick() {
+    direction = nextDirection;
+
+    const head = { ...snake[0] };
+
+    if (direction === "up") head.y--;
+    if (direction === "down") head.y++;
+    if (direction === "left") head.x--;
+    if (direction === "right") head.x++;
+
+    // 壁にぶつかった
+    if (
+      head.x < 0 ||
+      head.y < 0 ||
+      head.x >= CELLS ||
+      head.y >= CELLS
+    ) {
+      endGame();
+      return;
+    }
+
+    const eating = head.x === food.x && head.y === food.y;
+
+    // エサを食べない場合は尻尾が移動するので、
+    // 現在の尻尾のマスは衝突判定から除外
+    const body = eating ? snake : snake.slice(0, -1);
+
+    if (body.some(part =>
+      part.x === head.x && part.y === head.y
+    )) {
+      endGame();
+      return;
+    }
+
+    snake.unshift(head);
+
+    if (eating) {
+      score += 10;
+      updateScore();
+      food = randomFood();
+    } else {
+      snake.pop();
+    }
+
+    draw();
+  }
+
+  function startGame() {
+    stopTimer();
+
+    snake = [
+      { x: 8, y: 10 },
+      { x: 7, y: 10 },
+      { x: 6, y: 10 }
+    ];
+
+    direction = "right";
+    nextDirection = "right";
+    score = 0;
+    gameOver = false;
+    running = true;
+
+    food = randomFood();
+
+    updateScore();
+    draw();
+
+    messageElement.textContent = "ゲームスタート！";
+    timer = setInterval(tick, 120);
+  }
+
+  function pauseGame() {
+    if (gameOver) return;
+
+    if (running) {
+      running = false;
+      stopTimer();
+      messageElement.textContent = "PAUSED";
+    } else if (snake.length > 0) {
+      running = true;
+      messageElement.textContent = "ゲーム再開！";
+      timer = setInterval(tick, 120);
+    }
+  }
+
+  function changeDirection(newDirection) {
+    if (!running) return;
+
+    const opposite = {
+      up: "down",
+      down: "up",
+      left: "right",
+      right: "left"
+    };
+
+    if (opposite[newDirection] === direction) return;
+    if (opposite[newDirection] === nextDirection) return;
+
+    nextDirection = newDirection;
+  }
+
+  document.addEventListener("keydown", event => {
+    const directions = {
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right"
+    };
+
+    const newDirection = directions[event.key];
+
+    if (!newDirection) return;
+
+    // ゲーム画面を開いている場合だけ操作
+    const gameWindow = document.getElementById("window-snake");
+
+    if (gameWindow && gameWindow.offsetParent !== null) {
+      event.preventDefault();
+      changeDirection(newDirection);
+    }
+  });
+
+  document.querySelectorAll("#window-snake [data-direction]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        changeDirection(button.dataset.direction);
+      });
+    });
+
+  startButton.addEventListener("click", startGame);
+  pauseButton.addEventListener("click", pauseGame);
+
+  // ゲーム一覧からスネークを開く
+  document.querySelectorAll('[data-game="snake"]')
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        openWindow("snake");
+      });
+    });
+
+  draw();
+})();
+
