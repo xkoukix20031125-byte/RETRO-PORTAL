@@ -467,7 +467,40 @@
         <div id="link-list"></div>
       </div>
     </section>
-    
+   
+<!-- RETRO MEDIA PLAYER -->
+<section class="window" id="window-media" data-title="RETRO MEDIA PLAYER">
+  <header class="title-bar">
+    <span>🎬 RETRO MEDIA PLAYER</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </header>
+
+  <div class="window-content retro-media">
+    <h2>▶ RETRO MEDIA PLAYER</h2>
+
+    <div class="media-screen">
+      <video id="media-video" controls playsinline>
+      </video>
+      <p id="media-status">動画ファイルを選択してください</p>
+    </div>
+
+    <label for="media-files">MP4動画を読み込む</label>
+    <input
+      type="file"
+      id="media-files"
+      accept="video/mp4,video/*"
+      multiple
+    >
+
+    <h3>PLAYLIST</h3>
+    <div id="media-playlist"></div>
+  </div>
+</section>
+ 
 <!-- BREAKOUT GAME -->
 <section class="window" id="window-breakout" data-title="BREAKOUT">
   <header class="title-bar">
