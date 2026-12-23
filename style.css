@@ -1393,3 +1393,135 @@ button:active {
   font-size: 11px;
   color: #444;
 }
+
+/* ======================================
+   2048 GAME
+====================================== */
+
+#window-2048 {
+  width: min(460px, calc(100vw - 25px));
+}
+
+.game2048-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 14px;
+  text-align: center;
+}
+
+.game2048-content h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  color: #76552c;
+}
+
+.game2048-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.game2048-info div {
+  flex: 1;
+  padding: 9px;
+  background: #76552c;
+  color: white;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+#game2048-message {
+  min-height: 20px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#game2048-board {
+  width: min(100%, 380px);
+  aspect-ratio: 1;
+  margin: 12px auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 8px;
+  background: #8d795f;
+  border: 4px inset #aaa;
+  border-radius: 5px;
+  touch-action: none;
+  user-select: none;
+}
+
+.game2048-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border-radius: 4px;
+  background: #d6cbb8;
+  color: #554433;
+  font-size: clamp(17px, 5vw, 29px);
+  font-weight: bold;
+  font-family: monospace;
+}
+
+.game2048-tile[data-value="2"] {
+  background: #eee4da;
+}
+
+.game2048-tile[data-value="4"] {
+  background: #ede0c8;
+}
+
+.game2048-tile[data-value="8"] {
+  background: #f2b179;
+  color: white;
+}
+
+.game2048-tile[data-value="16"] {
+  background: #f59563;
+  color: white;
+}
+
+.game2048-tile[data-value="32"] {
+  background: #f67c5f;
+  color: white;
+}
+
+.game2048-tile[data-value="64"] {
+  background: #f65e3b;
+  color: white;
+}
+
+.game2048-tile[data-value="128"],
+.game2048-tile[data-value="256"],
+.game2048-tile[data-value="512"] {
+  background: #edcf72;
+  color: white;
+  font-size: clamp(14px, 4vw, 24px);
+}
+
+.game2048-tile[data-value="1024"],
+.game2048-tile[data-value="2048"] {
+  background: #edc53f;
+  color: white;
+  font-size: clamp(12px, 3.5vw, 21px);
+}
+
+#game2048-start {
+  padding: 10px 22px;
+  background: #c0c0c0;
+  border: 3px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#game2048-start:active {
+  border-style: inset;
+}
+
+.game2048-help {
+  font-size: 11px;
+  color: #444;
+}
