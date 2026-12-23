@@ -786,3 +786,61 @@ button:active {
 .music-delete:active {
   border-style: inset;
 }
+
+/* RETRO INTERNET BROWSER */
+#window-browser {
+  width: min(850px, calc(100vw - 30px));
+  height: min(650px, calc(100vh - 100px));
+}
+
+#window-browser .window-content {
+  height: calc(100% - 30px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px;
+  background: #c0c0c0;
+}
+
+.browser-address {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  background: #c0c0c0;
+  border: 2px inset #888;
+}
+
+.browser-address span {
+  font-weight: bold;
+}
+
+.browser-address input {
+  flex: 1;
+  min-width: 0;
+  padding: 5px;
+}
+
+.browser-address button {
+  padding: 5px 10px;
+  border: 2px outset #eee;
+  background: #c0c0c0;
+  cursor: pointer;
+}
+
+#browser-frame {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-top: 7px;
+  background: white;
+  border: 2px inset #888;
+}
+
+@media (max-width: 600px) {
+  #window-browser {
+    width: calc(100vw - 20px);
+    height: calc(100vh - 100px);
+  }
+}
