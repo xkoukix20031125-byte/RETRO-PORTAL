@@ -1135,3 +1135,84 @@ button:active {
   font-size: 11px;
   color: #444;
 }
+
+/* ======================================
+   BREAKOUT GAME
+====================================== */
+
+#window-breakout {
+  width: min(540px, calc(100vw - 25px));
+}
+
+.breakout-content {
+  background: #c0c0c0;
+  color: #111;
+  padding: 12px;
+  text-align: center;
+}
+
+.breakout-content h2 {
+  margin: 0 0 10px;
+}
+
+.breakout-info {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: #111;
+  color: #70ff85;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+#breakout-canvas {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  background: #101020;
+  border: 4px inset #888;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+#breakout-message {
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.breakout-controls,
+.breakout-pad {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.breakout-controls button,
+.breakout-pad button {
+  padding: 9px 14px;
+  background: #c0c0c0;
+  border: 2px outset white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.breakout-controls button:active,
+.breakout-pad button:active {
+  border-style: inset;
+}
+
+.breakout-pad button {
+  min-width: 90px;
+  min-height: 42px;
+  touch-action: manipulation;
+}
+
+.breakout-help {
+  font-size: 11px;
+  color: #444;
+}
