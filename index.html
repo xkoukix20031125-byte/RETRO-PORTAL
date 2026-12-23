@@ -1,1 +1,236 @@
 
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#008080">
+  <title>RETRO PORTAL</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <main id="desktop">
+    <div class="desktop-icons">
+      <button class="desktop-icon" data-open="computer">
+        <span>💻</span><small>My Computer</small>
+      </button>
+      <button class="desktop-icon" data-open="calculator">
+        <span>🧮</span><small>Calculator</small>
+      </button>
+      <button class="desktop-icon" data-open="notepad">
+        <span>📝</span><small>Notepad</small>
+      </button>
+      <button class="desktop-icon" data-open="games">
+        <span>🎮</span><small>Games</small>
+      </button>
+      <button class="desktop-icon" data-open="links">
+        <span>🌐</span><small>Internet</small>
+      </button>
+      <button class="desktop-icon" data-open="random">
+        <span>🎲</span><small>Random</small>
+      </button>
+      <button class="desktop-icon" data-open="settings">
+        <span>⚙️</span><small>Settings</small>
+      </button>
+      <button class="desktop-icon" data-open="recycle">
+        <span>🗑️</span><small>Recycle Bin</small>
+      </button>
+    </div>
+
+    <section class="window" id="window-computer" data-title="My Computer">
+      <header class="title-bar">
+        <span>💻 My Computer</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <h2>Welcome to RETRO PORTAL!</h2>
+        <p>あなた専用のレトロなデスクトップへようこそ。</p>
+        <hr>
+        <p>ここからいろいろなアプリを起動できます。</p>
+        <ul>
+          <li>Calculator - 電卓</li>
+          <li>Notepad - メモ帳</li>
+          <li>Games - ミニゲーム</li>
+          <li>Internet - お気に入りリンク</li>
+        </ul>
+        <p class="system-info">RETRO PORTAL SYSTEM v1.0</p>
+      </div>
+    </section>
+
+    <section class="window" id="window-calculator" data-title="Calculator">
+      <header class="title-bar">
+        <span>🧮 Calculator</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <input id="calc-display" class="calc-display" value="0" readonly>
+        <div class="calc-grid">
+          <button data-calc="clear">C</button>
+          <button data-calc="back">←</button>
+          <button data-calc="/">÷</button>
+          <button data-calc="*">×</button>
+          <button data-calc="7">7</button>
+          <button data-calc="8">8</button>
+          <button data-calc="9">9</button>
+          <button data-calc="-">−</button>
+          <button data-calc="4">4</button>
+          <button data-calc="5">5</button>
+          <button data-calc="6">6</button>
+          <button data-calc="+">+</button>
+          <button data-calc="1">1</button>
+          <button data-calc="2">2</button>
+          <button data-calc="3">3</button>
+          <button data-calc="=" class="equals">=</button>
+          <button data-calc="0" class="zero">0</button>
+          <button data-calc=".">.</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="window" id="window-notepad" data-title="Notepad">
+      <header class="title-bar">
+        <span>📝 Notepad</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <div class="app-toolbar">
+          <span>File</span>
+          <button id="clear-note">Clear</button>
+          <span id="note-status">自動保存</span>
+        </div>
+        <textarea id="notepad" placeholder="ここにメモを入力..."></textarea>
+      </div>
+    </section>
+
+    <section class="window" id="window-games" data-title="Games">
+      <header class="title-bar">
+        <span>🎮 Games</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <h2>CLICK GAME</h2>
+        <p>10秒間で何回クリックできるかな？</p>
+        <div class="game-score">SCORE: <span id="game-score">0</span></div>
+        <button id="game-start" class="big-button">START</button>
+        <button id="game-click" class="big-button" disabled>CLICK!</button>
+        <p id="game-message">STARTを押してね！</p>
+        <p>BEST: <span id="game-best">0</span></p>
+      </div>
+    </section>
+
+    <section class="window" id="window-links" data-title="Internet">
+      <header class="title-bar">
+        <span>🌐 Internet Explorer</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <h2>My Favorite Links</h2>
+        <form id="link-form">
+          <input id="link-name" placeholder="サイト名" required>
+          <input id="link-url" placeholder="URL (https://...)" required>
+          <button type="submit">ADD</button>
+        </form>
+        <div id="link-list"></div>
+      </div>
+    </section>
+
+    <section class="window" id="window-random" data-title="Random">
+      <header class="title-bar">
+        <span>🎲 Random Box</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content random-content">
+        <h2>RANDOM MESSAGE</h2>
+        <div id="random-result">ボタンを押してね！</div>
+        <button id="random-button" class="big-button">GENERATE!</button>
+      </div>
+    </section>
+
+    <section class="window" id="window-settings" data-title="Settings">
+      <header class="title-bar">
+        <span>⚙️ Settings</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <h2>Desktop Settings</h2>
+        <p>壁紙の色を変更できます。</p>
+        <div class="wallpaper-options">
+          <button data-wallpaper="#008080">Classic Teal</button>
+          <button data-wallpaper="#000080">Navy Blue</button>
+          <button data-wallpaper="#387a38">Green</button>
+          <button data-wallpaper="#704080">Purple</button>
+          <button data-wallpaper="#202020">Dark</button>
+        </div>
+        <hr>
+        <p>RETRO PORTAL v1.0</p>
+        <p>Made for the web.</p>
+      </div>
+    </section>
+
+    <section class="window" id="window-recycle" data-title="Recycle Bin">
+      <header class="title-bar">
+        <span>🗑️ Recycle Bin</span>
+        <div class="window-controls">
+          <button data-action="minimize">_</button>
+          <button data-action="maximize">□</button>
+          <button data-action="close">×</button>
+        </div>
+      </header>
+      <div class="window-content">
+        <h2>Recycle Bin</h2>
+        <p>ごみ箱は空です。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer id="taskbar">
+    <button id="start-button">🪟 Start</button>
+    <div id="taskbar-windows"></div>
+    <div id="taskbar-clock">00:00</div>
+  </footer>
+
+  <div id="start-menu" class="hidden">
+    <div class="start-heading">RETRO PORTAL</div>
+    <button data-open="computer">💻 My Computer</button>
+    <button data-open="calculator">🧮 Calculator</button>
+    <button data-open="notepad">📝 Notepad</button>
+    <button data-open="games">🎮 Games</button>
+    <button data-open="links">🌐 Internet</button>
+    <button data-open="random">🎲 Random</button>
+    <button data-open="settings">⚙️ Settings</button>
+    <button data-open="recycle">🗑️ Recycle Bin</button>
+  </div>
+
+</body>
+</html>
+
