@@ -3530,3 +3530,48 @@ console.log("RETRO PORTAL v1.0 started!");
 
   scheduleIdle();
 })();
+
+// RETRO PORTAL BOOT SEQUENCE
+(() => {
+  const screen = document.getElementById("retro-boot-screen");
+  const progress = document.getElementById("boot-progress");
+  const status = document.getElementById("boot-status");
+
+  if (!screen || !progress || !status) return;
+
+  const messages = [
+    "システムを確認しています...",
+    "デスクトップを準備しています...",
+    "アプリケーションを読み込んでいます...",
+    "起動しています..."
+  ];
+
+  let value = 0;
+  let messageIndex = 0;
+
+  const timer = setInterval(() => {
+    value += Math.random() * 9 + 4;
+    if (value > 100) value = 100;
+
+    progress.style.width = value + "%";
+
+    const nextIndex = Math.min(
+      messages.length - 1,
+      Math.floor(value / 26)
+    );
+
+    if (nextIndex !== messageIndex) {
+      messageIndex = nextIndex;
+      status.textContent = messages[messageIndex];
+    }
+
+    if (value >= 100) {
+      clearInterval(timer);
+      status.textContent = "起動完了！";
+
+      setTimeout(() => {
+        screen.classList.add("boot-hidden");
+      }, 450);
+    }
+  }, 180);
+})();
