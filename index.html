@@ -911,7 +911,47 @@
   </div>
 </section>
   </main>
+　<!-- RETRO FILE BOX -->
+<section class="window" id="window-filebox" data-title="RETRO FILE BOX">
+  <div class="title-bar">
+    <span>📁 RETRO FILE BOX</span>
+    <div class="window-controls">
+      <button data-action="minimize">_</button>
+      <button data-action="maximize">□</button>
+      <button data-action="close">×</button>
+    </div>
+  </div>
 
+  <div class="window-content filebox-content">
+
+    <div class="filebox-toolbar">
+      <button id="filebox-back">⬅ 戻る</button>
+      <button id="filebox-home">🏠 ホーム</button>
+      <button id="filebox-new-folder">📁 新規フォルダ</button>
+      <button id="filebox-upload">📤 アップロード</button>
+      <input type="file" id="filebox-input" multiple hidden>
+    </div>
+
+    <div class="filebox-path">
+      📁 <span id="filebox-breadcrumb">マイファイル</span>
+    </div>
+
+    <div class="filebox-info">
+      <span>名前</span>
+      <span>種類</span>
+      <span>操作</span>
+    </div>
+
+    <div id="filebox-list">
+      <p>ファイルを読み込んでいます...</p>
+    </div>
+
+    <div class="filebox-footer">
+      <span id="filebox-status">準備完了</span>
+    </div>
+
+  </div>
+</section>　
   <footer id="taskbar">
     <button id="start-button">🪟 Start</button>
     <div id="taskbar-windows"></div>
