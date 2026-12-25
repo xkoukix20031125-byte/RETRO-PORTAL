@@ -2107,3 +2107,20 @@ button:active {
   font-size: 12px;
   text-align: center;
 }
+/* BAR-KEN display fix */
+#pet-sprite {
+  display: block !important;
+  position: absolute !important;
+  width: 100px !important;
+  height: 100px !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  font-family: sans-serif !important;
+  font-size: 75px !important;
+  line-height: 100px !important;
+  text-align: center !important;
+  color: #8b4513 !important;
+  background: transparent !important;
+  animation: none !important;
+}
