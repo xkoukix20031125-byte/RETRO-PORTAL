@@ -2208,3 +2208,20 @@ button:active {
     font-size: 11px;
   }
 }
+
+/* DESKTOP ICON DRAG */
+.desktop-icons {
+  position: relative;
+}
+
+.desktop-icon {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.desktop-icon.dragging {
+  cursor: grabbing;
+  z-index: 1000;
+}
