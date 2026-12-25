@@ -3705,3 +3705,241 @@ console.log("RETRO PORTAL v1.0 started!");
     document.body.appendChild(overlay);
   }, true);
 })();
+
+
+// ======================================
+// RETRO FILE BOX
+// ======================================
+
+(() => {
+  const list = document.getElementById("filebox-list");
+  if (!list) return;
+
+  const input = document.getElementById("filebox-input");
+  const status = document.getElementById("filebox-status");
+  const breadcrumb = document.getElementById("filebox-breadcrumb");
+
+  let db;
+  let currentFolder = null;
+  let folderHistory = [];
+
+  const openDB = () => new Promise((resolve, reject) => {
+    const request = indexedDB.open("retro_filebox_db", 1);
+
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains("items")) {
+        database.createObjectStore("items", { keyPath: "id" });
+      }
+    };
+
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  const getAll = () => new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readonly");
+    const request = tx.objectStore("items").getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  const saveItem = (item) => new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readwrite");
+    tx.objectStore("items").put(item);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+
+  const deleteItems = (ids) => new Promise((resolve, reject) => {
+    const tx = db.transaction("items", "readwrite");
+    const store = tx.objectStore("items");
+    ids.forEach(id => store.delete(id));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+
+  const makeId = () =>
+    crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now() + "_" + Math.random().toString(16).slice(2);
+
+  const escapeHTML = (value) =>
+    String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+  const formatSize = (size) => {
+    if (size < 1024) return size + " B";
+    if (size < 1024 * 1024) return (size / 1024).toFixed(1) + " KB";
+    return (size / (1024 * 1024)).toFixed(1) + " MB";
+  };
+
+  async function render() {
+    const items = await getAll();
+    const current = items.filter(item => item.parentId === currentFolder);
+
+    current.sort((a, b) => {
+      if (a.type !== b.type) return a.type === "folder" ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+
+    if (currentFolder === null) {
+      breadcrumb.textContent = "マイファイル";
+    } else {
+      const folder = items.find(item => item.id === currentFolder);
+      breadcrumb.textContent = folder ? folder.name : "マイファイル";
+    }
+
+    if (current.length === 0) {
+      list.innerHTML = "<p>このフォルダは空です。</p>";
+    } else {
+      list.innerHTML = current.map(item => {
+        const folder = item.type === "folder";
+        return `
+          <div class="filebox-item">
+            <span>${folder ? "📁" : "📄"} ${escapeHTML(item.name)}</span>
+            <span>${folder ? "フォルダ" : formatSize(item.size || 0)}</span>
+            <span>
+              ${folder
+                ? `<button data-action="open" data-id="${item.id}">開く</button>`
+                : `<button data-action="download" data-id="${item.id}">DL</button>`
+              }
+              <button data-action="delete" data-id="${item.id}">削除</button>
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    status.textContent = `${current.length} 個の項目`;
+  }
+
+  document.getElementById("filebox-new-folder").addEventListener("click", async () => {
+    const name = prompt("フォルダ名を入力してください");
+    if (!name || !name.trim()) return;
+
+    try {
+      await saveItem({
+        id: makeId(),
+        name: name.trim(),
+        type: "folder",
+        parentId: currentFolder,
+        createdAt: Date.now()
+      });
+      await render();
+      status.textContent = "フォルダを作成しました";
+    } catch (error) {
+      status.textContent = "フォルダを作成できませんでした";
+      console.error(error);
+    }
+  });
+
+  document.getElementById("filebox-upload").addEventListener("click", () => {
+    input.click();
+  });
+
+  input.addEventListener("change", async () => {
+    try {
+      for (const file of input.files) {
+        await saveItem({
+          id: makeId(),
+          name: file.name,
+          type: "file",
+          parentId: currentFolder,
+          blob: file,
+          size: file.size,
+          mimeType: file.type,
+          createdAt: Date.now()
+        });
+      }
+
+      await render();
+      status.textContent = "アップロードしました";
+    } catch (error) {
+      status.textContent = "保存できませんでした。容量を確認してください";
+      console.error(error);
+    }
+
+    input.value = "";
+  });
+
+  list.addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const item = (await getAll()).find(
+      entry => entry.id === button.dataset.id
+    );
+    if (!item) return;
+
+    try {
+      if (button.dataset.action === "open" && item.type === "folder") {
+        folderHistory.push(currentFolder);
+        currentFolder = item.id;
+        await render();
+      }
+
+      if (button.dataset.action === "download" && item.type === "file") {
+        const url = URL.createObjectURL(item.blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = item.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      if (button.dataset.action === "delete") {
+        if (!confirm(`「${item.name}」を削除しますか？`)) return;
+
+        const all = await getAll();
+        const ids = new Set([item.id]);
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          all.forEach(entry => {
+            if (entry.parentId && ids.has(entry.parentId) && !ids.has(entry.id)) {
+              ids.add(entry.id);
+              changed = true;
+            }
+          });
+        }
+
+        await deleteItems([...ids]);
+        await render();
+        status.textContent = "削除しました";
+      }
+    } catch (error) {
+      status.textContent = "操作に失敗しました";
+      console.error(error);
+    }
+  });
+
+  document.getElementById("filebox-back").addEventListener("click", async () => {
+    if (folderHistory.length === 0) return;
+    currentFolder = folderHistory.pop();
+    await render();
+  });
+
+  document.getElementById("filebox-home").addEventListener("click", async () => {
+    currentFolder = null;
+    folderHistory = [];
+    await render();
+  });
+
+  openDB()
+    .then(database => {
+      db = database;
+      render();
+    })
+    .catch(error => {
+      list.innerHTML = "<p>ファイル保存機能を利用できません。</p>";
+      status.textContent = "データベースエラー";
+      console.error(error);
+    });
+})();
