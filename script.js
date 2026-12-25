@@ -347,6 +347,7 @@ $("#clear-note").addEventListener("click", () => {
 });
 
 
+
 // ======================================
 // RETRO CLICKER
 // ======================================
@@ -366,31 +367,55 @@ const clickerMessage = $("#clicker-message");
 const clickerSave = $("#clicker-save");
 const clickerReset = $("#clicker-reset");
 
+// リボーン要素
+const rebirthPoints = $("#rebirth-points");
+const rebirthBonus = $("#rebirth-bonus");
+const rebirthButton = $("#rebirth-button");
+const rebirthMessage = $("#rebirth-message");
+
+const REBIRTH_COST = 100000;
+
 const defaultClickerData = {
   coins: 0,
   total: 0,
   clickLevel: 0,
   autoLevel: 0,
+  rebirths: 0,
   lastSaved: Date.now()
 };
 
+// セーブデータ読み込み
 let clickerData = {
   ...defaultClickerData,
   ...loadData("clicker", {})
 };
 
+// データの補正
 clickerData.coins = Math.max(0, Number(clickerData.coins) || 0);
 clickerData.total = Math.max(0, Number(clickerData.total) || 0);
 clickerData.clickLevel = Math.max(0, Math.floor(Number(clickerData.clickLevel) || 0));
 clickerData.autoLevel = Math.max(0, Math.floor(Number(clickerData.autoLevel) || 0));
+clickerData.rebirths = Math.max(0, Math.floor(Number(clickerData.rebirths) || 0));
+
+// ======================================
+// POWER
+// ======================================
+
+function getRebirthMultiplier() {
+  return 1 + clickerData.rebirths * 0.1;
+}
 
 function getClickPower() {
-  return 1 + clickerData.clickLevel;
+  return (1 + clickerData.clickLevel) * getRebirthMultiplier();
 }
 
 function getAutoPower() {
-  return clickerData.autoLevel;
+  return clickerData.autoLevel * getRebirthMultiplier();
 }
+
+// ======================================
+// UPGRADE COST
+// ======================================
 
 function getClickCost() {
   return Math.floor(10 * Math.pow(1.6, clickerData.clickLevel));
@@ -400,94 +425,214 @@ function getAutoCost() {
   return Math.floor(25 * Math.pow(1.7, clickerData.autoLevel));
 }
 
+// ======================================
+// FORMAT
+// ======================================
+
 function formatCoins(value) {
   return Math.floor(value).toLocaleString("ja-JP");
 }
+
+// ======================================
+// UPDATE UI
+// ======================================
 
 function updateClickerUI() {
   clickerCoins.textContent = formatCoins(clickerData.coins);
   clickerPower.textContent = formatCoins(getClickPower());
   clickerPerSecond.textContent = formatCoins(getAutoPower());
+
   clickUpgradeLevel.textContent = clickerData.clickLevel;
   autoUpgradeLevel.textContent = clickerData.autoLevel;
+
   clickUpgradeCost.textContent = formatCoins(getClickCost());
   autoUpgradeCost.textContent = formatCoins(getAutoCost());
+
   clickerTotal.textContent = formatCoins(clickerData.total);
 
+  // 購入ボタン
   buyClickUpgrade.disabled = clickerData.coins < getClickCost();
   buyAutoUpgrade.disabled = clickerData.coins < getAutoCost();
+
+  // リボーン表示
+  rebirthPoints.textContent = clickerData.rebirths;
+  rebirthBonus.textContent = "×" + getRebirthMultiplier().toFixed(1);
+  rebirthButton.disabled = clickerData.coins < REBIRTH_COST;
 }
+
+// ======================================
+// SAVE
+// ======================================
 
 function saveClicker(showMessage = false) {
   clickerData.lastSaved = Date.now();
   saveData("clicker", clickerData);
-  if (showMessage) clickerMessage.textContent = "セーブしました！";
+
+  if (showMessage) {
+    clickerMessage.textContent = "セーブしました！";
+  }
 }
+
+// ======================================
+// ADD COINS
+// ======================================
 
 function addClickerCoins(amount) {
   clickerData.coins += amount;
   clickerData.total += amount;
+
   updateClickerUI();
 }
 
+// ======================================
+// CLICK
+// ======================================
+
 clickerButton.addEventListener("click", () => {
   const power = getClickPower();
+
   addClickerCoins(power);
-  clickerMessage.textContent = "+" + power + " コイン！";
+
+  clickerMessage.textContent =
+    "+" + formatCoins(power) + " コイン！";
+
   saveClicker();
 });
 
+// ======================================
+// CLICK UPGRADE
+// ======================================
+
 buyClickUpgrade.addEventListener("click", () => {
   const cost = getClickCost();
+
   if (clickerData.coins < cost) return;
 
   clickerData.coins -= cost;
   clickerData.clickLevel++;
+
   clickerMessage.textContent = "クリック力がアップ！";
+
   updateClickerUI();
   saveClicker();
 });
 
+// ======================================
+// AUTO UPGRADE
+// ======================================
+
 buyAutoUpgrade.addEventListener("click", () => {
   const cost = getAutoCost();
+
   if (clickerData.coins < cost) return;
 
   clickerData.coins -= cost;
   clickerData.autoLevel++;
+
   clickerMessage.textContent = "自動生産がアップ！";
+
   updateClickerUI();
   saveClicker();
 });
+
+// ======================================
+// MANUAL SAVE
+// ======================================
 
 clickerSave.addEventListener("click", () => {
   saveClicker(true);
 });
 
-clickerReset.addEventListener("click", () => {
-  if (!confirm("クリッカーのデータをすべてリセットしますか？")) return;
+// ======================================
+// RESET
+// ======================================
 
-  clickerData = { ...defaultClickerData, lastSaved: Date.now() };
+clickerReset.addEventListener("click", () => {
+  if (!confirm("クリッカーのデータをすべてリセットしますか？\nリボーン回数も消去されます。")) {
+    return;
+  }
+
+  clickerData = {
+    ...defaultClickerData,
+    lastSaved: Date.now()
+  };
+
   saveClicker();
   updateClickerUI();
-  clickerMessage.textContent = "データをリセットしました。";
+
+  rebirthMessage.textContent =
+    "100,000コイン集めるとリボーンできます。";
+
+  clickerMessage.textContent =
+    "データをリセットしました。";
 });
 
-// 放置中のコイン獲得（最大24時間分）
+// ======================================
+// REBIRTH SYSTEM
+// ======================================
+
+rebirthButton.addEventListener("click", () => {
+  if (clickerData.coins < REBIRTH_COST) {
+    return;
+  }
+
+  const confirmed = confirm(
+    "リボーンしますか？\n\n" +
+    "コインと強化レベルがリセットされます。\n" +
+    "リボーンポイントを1獲得します！\n\n" +
+    "永久収益ボーナスが10%アップします。"
+  );
+
+  if (!confirmed) return;
+
+  // コインと強化レベルをリセット
+  clickerData.coins = 0;
+  clickerData.clickLevel = 0;
+  clickerData.autoLevel = 0;
+
+  // リボーンポイント獲得
+  clickerData.rebirths++;
+
+  // 保存と表示更新
+  saveClicker();
+  updateClickerUI();
+
+  rebirthMessage.textContent =
+    "リボーン成功！永久ボーナスがアップしました！";
+
+  clickerMessage.textContent =
+    "✨ リボーン成功！おめでとう！";
+});
+
+// ======================================
+// OFFLINE COINS (MAX 24 HOURS)
+// ======================================
+
 const previousTime = Number(clickerData.lastSaved) || Date.now();
+
 const awaySeconds = Math.min(
   24 * 60 * 60,
   Math.max(0, (Date.now() - previousTime) / 1000)
 );
-const offlineCoins = Math.floor(awaySeconds * getAutoPower());
+
+const offlineCoins = Math.floor(
+  awaySeconds * getAutoPower()
+);
 
 if (offlineCoins > 0) {
   clickerData.coins += offlineCoins;
   clickerData.total += offlineCoins;
+
   clickerMessage.textContent =
-    "おかえり！放置中に " + formatCoins(offlineCoins) + " コイン獲得！";
+    "おかえり！放置中に " +
+    formatCoins(offlineCoins) +
+    " コイン獲得！";
 }
 
-// 1秒ごとの自動生産
+// ======================================
+// AUTO PRODUCTION
+// ======================================
+
 setInterval(() => {
   const production = getAutoPower();
 
@@ -497,8 +642,13 @@ setInterval(() => {
   }
 }, 1000);
 
+// ======================================
+// INITIALIZE
+// ======================================
+
 updateClickerUI();
 saveClicker();
+
 
 
 // ======================================
