@@ -3943,3 +3943,124 @@ console.log("RETRO PORTAL v1.0 started!");
       console.error(error);
     });
 })();
+
+
+// ======================================
+// DESKTOP ICON DRAG & SAVE
+// ======================================
+
+(() => {
+  const area = document.querySelector("#desktop .desktop-icons");
+  if (!area) return;
+
+  const STORAGE_KEY = "retro_desktop_icon_positions";
+  let positions = {};
+
+  try {
+    positions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch {
+    positions = {};
+  }
+
+  const icons = [...area.querySelectorAll(":scope > .desktop-icon")];
+
+  // 現在の配置を取得してから自由配置に切り替える
+  const areaRect = area.getBoundingClientRect();
+  let maxBottom = 0;
+
+  icons.forEach(icon => {
+    const rect = icon.getBoundingClientRect();
+    const name = icon.dataset.open;
+
+    const left = positions[name]?.left ?? rect.left - areaRect.left;
+    const top = positions[name]?.top ?? rect.top - areaRect.top;
+
+    icon.style.position = "absolute";
+    icon.style.left = left + "px";
+    icon.style.top = top + "px";
+    icon.style.width = rect.width + "px";
+
+    maxBottom = Math.max(maxBottom, top + rect.height);
+  });
+
+  area.style.minHeight = Math.max(area.clientHeight, maxBottom + 10) + "px";
+
+  let dragging = null;
+  let startX = 0;
+  let startY = 0;
+  let startLeft = 0;
+  let startTop = 0;
+  let moved = false;
+
+  icons.forEach(icon => {
+    icon.addEventListener("pointerdown", event => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+
+      const rect = icon.getBoundingClientRect();
+      const parentRect = area.getBoundingClientRect();
+
+      dragging = icon;
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      startLeft = rect.left - parentRect.left;
+      startTop = rect.top - parentRect.top;
+
+      icon.classList.add("dragging");
+      icon.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    icon.addEventListener("pointermove", event => {
+      if (dragging !== icon) return;
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+      if (!moved) return;
+
+      const maxLeft = Math.max(0, area.clientWidth - icon.offsetWidth);
+      const maxTop = Math.max(0, area.clientHeight - icon.offsetHeight);
+
+      const left = Math.max(0, Math.min(maxLeft, startLeft + dx));
+      const top = Math.max(0, Math.min(maxTop, startTop + dy));
+
+      icon.style.left = left + "px";
+      icon.style.top = top + "px";
+    });
+
+    const finishDrag = () => {
+      if (dragging !== icon) return;
+
+      icon.classList.remove("dragging");
+
+      if (moved) {
+        positions[icon.dataset.open] = {
+          left: parseFloat(icon.style.left),
+          top: parseFloat(icon.style.top)
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(positions));
+
+        // ドラッグ直後のクリックでアプリが開くのを防ぐ
+        icon.dataset.dragged = "true";
+        setTimeout(() => delete icon.dataset.dragged, 100);
+      }
+
+      dragging = null;
+    };
+
+    icon.addEventListener("pointerup", finishDrag);
+    icon.addEventListener("pointercancel", finishDrag);
+
+    icon.addEventListener("click", event => {
+      if (icon.dataset.dragged === "true") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  });
+
+  console.log("RETRO PORTAL: アイコン移動機能を読み込みました");
+})();
