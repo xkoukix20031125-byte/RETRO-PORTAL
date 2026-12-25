@@ -236,10 +236,11 @@
     </div>
   </div>
 </section>
+
 <!-- BAR-KEN VIRTUAL PET -->
 <section class="window" id="window-pet" data-title="バー犬">
   <header class="title-bar">
-    <span>🐶 バー犬 - Virtual Pet</span>
+    <span>🐶 BAR-KEN.exe</span>
     <div class="window-controls">
       <button data-action="minimize">_</button>
       <button data-action="maximize">□</button>
@@ -248,28 +249,49 @@
   </header>
 
   <div class="window-content pet-content">
-    <h2>🐾 バー犬のお部屋</h2>
+    <div class="pet-heading">
+      <span>🐾</span>
+      <div>
+        <h2>BAR-KEN DESKTOP PET</h2>
+        <small>Version 1.0 / Virtual Companion</small>
+      </div>
+    </div>
 
     <div class="pet-room">
-      <div id="pet-sprite">🐕</div>
-      <div id="pet-message">こんにちは！ぼくはバー犬！</div>
+      <div class="pet-room-label">MY DESKTOP ROOM</div>
+
+      <div class="pet-window">
+        <div class="pet-sky">☁️</div>
+        <div id="pet-sprite" class="pet-dog">🐕</div>
+        <div class="pet-floor"></div>
+      </div>
+
+      <div id="pet-message" class="pet-message">
+        こんにちは！ぼくはバー犬！
+      </div>
     </div>
 
     <div class="pet-info">
       <h3 id="pet-name">バー犬</h3>
-      <p>レベル：<span id="pet-level">1</span></p>
-      <p>経験値：<span id="pet-exp">0</span></p>
+      <p>LEVEL <span id="pet-level">1</span></p>
+      <p>EXP <span id="pet-exp">0</span></p>
     </div>
 
     <div class="pet-status">
-      <p>🍖 満腹度 <span id="pet-hunger">100</span>%</p>
-      <progress id="pet-hunger-bar" max="100" value="100"></progress>
+      <div class="pet-status-row">
+        <p>🍖 満腹度 <span id="pet-hunger">100</span>%</p>
+        <progress id="pet-hunger-bar" max="100" value="100"></progress>
+      </div>
 
-      <p>❤️ 幸福度 <span id="pet-happiness">100</span>%</p>
-      <progress id="pet-happiness-bar" max="100" value="100"></progress>
+      <div class="pet-status-row">
+        <p>❤️ 幸福度 <span id="pet-happiness">100</span>%</p>
+        <progress id="pet-happiness-bar" max="100" value="100"></progress>
+      </div>
 
-      <p>⚡ 体力 <span id="pet-energy">100</span>%</p>
-      <progress id="pet-energy-bar" max="100" value="100"></progress>
+      <div class="pet-status-row">
+        <p>⚡ 体力 <span id="pet-energy">100</span>%</p>
+        <progress id="pet-energy-bar" max="100" value="100"></progress>
+      </div>
     </div>
 
     <div class="pet-actions">
@@ -279,9 +301,12 @@
       <button id="pet-sleep">😴 寝る</button>
     </div>
 
-    <p id="pet-status">バー犬は元気いっぱい！</p>
+    <p id="pet-status" class="pet-footer-status">
+      BAR-KEN is running!
+    </p>
   </div>
 </section>
+
 <!-- RETRO MINI GAMES -->
 <section class="window" id="window-minigames" data-title="RETRO MINI GAMES">
   <header class="title-bar">
