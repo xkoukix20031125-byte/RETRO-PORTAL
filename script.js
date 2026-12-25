@@ -1326,7 +1326,15 @@ console.log("RETRO PORTAL v1.0 started!");
     happinessBar.value = pet.happiness;
     energyBar.value = pet.energy;
 
-    sprite.textContent = "DOG";
+    if (pet.energy <= 10) {
+  sprite.textContent = "😴";
+} else if (pet.hunger <= 10) {
+  sprite.textContent = "🐕";
+} else if (pet.happiness <= 10) {
+  sprite.textContent = "🐶";
+} else {
+  sprite.textContent = "🐕";
+}
 
   function addExp(amount) {
     pet.exp += amount;
