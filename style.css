@@ -2244,3 +2244,14 @@ button:active {
 #desktop .desktop-icon {
   pointer-events: auto;
 }
+/* DESKTOP ICON DRAG AREA FIX 2 */
+#desktop {
+  position: relative !important;
+}
+
+#desktop .desktop-icons {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100% !important;
+}
