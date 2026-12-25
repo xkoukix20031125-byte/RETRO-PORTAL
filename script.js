@@ -3962,7 +3962,7 @@ console.log("RETRO PORTAL v1.0 started!");
     positions = {};
   }
 
-  const icons = [...area.querySelectorAll(":scope > .desktop-icon")];
+  const icons = [...area.querySelectorAll(".desktop-icons > .desktop-icon")];
 
   // 現在の配置を取得してから自由配置に切り替える
   const areaRect = area.getBoundingClientRect();
