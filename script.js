@@ -3662,3 +3662,46 @@ console.log("RETRO PORTAL v1.0 started!");
     }, 2500);
   }, true);
 })();
+
+// RETRO PORTAL SHUTDOWN FIX
+(() => {
+  document.addEventListener("click", (event) => {
+    const yes = event.target.closest("#shutdown-yes");
+    const no = event.target.closest("#shutdown-no");
+
+    if (!yes && !no) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    const win = document.getElementById("window-shutdown");
+
+    if (no) {
+      if (win && typeof closeWindow === "function") {
+        closeWindow(win);
+      } else if (win) {
+        win.style.display = "none";
+      }
+      return;
+    }
+
+    if (win && typeof closeWindow === "function") {
+      closeWindow(win);
+    } else if (win) {
+      win.style.display = "none";
+    }
+
+    const overlay = document.createElement("div");
+    overlay.id = "retro-shutdown-screen";
+
+    overlay.innerHTML = `
+      <div class="shutdown-message">
+        <div class="shutdown-logo">RETRO PORTAL</div>
+        <p>システムを終了しました。</p>
+        <button id="shutdown-restart">再起動</button>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+  }, true);
+})();
