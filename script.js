@@ -3950,7 +3950,7 @@ console.log("RETRO PORTAL v1.0 started!");
 // ======================================
 
 (() => {
-  const area = document.querySelector("#desktop .desktop-icons");
+  const area = document.getElementById("desktop");
   if (!area) return;
 
   const STORAGE_KEY = "retro_desktop_icon_positions";
