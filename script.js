@@ -3643,3 +3643,73 @@ console.log("RETRO PORTAL v1.0 started!");
       });
   });
 })();
+
+// RETRO PORTAL BIOS STARTUP
+(() => {
+  const bios = document.getElementById("retro-bios-screen");
+  const memory = document.getElementById("bios-memory");
+  const check = document.getElementById("bios-check");
+
+  if (!bios || !memory || !check) return;
+
+  const boot = document.getElementById("retro-boot-screen");
+  const progress = document.getElementById("boot-progress");
+  const status = document.getElementById("boot-status");
+
+  let kb = 0;
+
+  const memoryTimer = setInterval(() => {
+    kb += 256;
+
+    if (kb >= 8192) {
+      kb = 8192;
+      clearInterval(memoryTimer);
+      check.textContent = "System check complete!";
+    }
+
+    memory.textContent = kb + " KB";
+  }, 70);
+
+  setTimeout(() => {
+    bios.classList.add("bios-hidden");
+
+    if (!boot || !progress || !status) return;
+
+    // 既存のローディング画面をもう一度表示
+    boot.classList.remove("boot-hidden");
+    progress.style.width = "0%";
+    status.textContent = "システムを確認しています...";
+
+    const messages = [
+      "システムを確認しています...",
+      "デスクトップを準備しています...",
+      "アプリケーションを読み込んでいます...",
+      "起動しています..."
+    ];
+
+    let value = 0;
+
+    const timer = setInterval(() => {
+      value += Math.random() * 9 + 4;
+      if (value > 100) value = 100;
+
+      progress.style.width = value + "%";
+
+      const index = Math.min(
+        messages.length - 1,
+        Math.floor(value / 26)
+      );
+
+      status.textContent = messages[index];
+
+      if (value >= 100) {
+        clearInterval(timer);
+        status.textContent = "起動完了！";
+
+        setTimeout(() => {
+          boot.classList.add("boot-hidden");
+        }, 450);
+      }
+    }, 180);
+  }, 2500);
+})();
