@@ -2119,3 +2119,92 @@ button:active {
   background: transparent !important;
   animation: none !important;
 }
+/* RETRO FILE BOX */
+.filebox-content {
+  padding: 10px;
+  background: #c0c0c0;
+  color: #111;
+  min-height: 300px;
+}
+
+.filebox-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.filebox-toolbar button {
+  padding: 6px 10px;
+  background: #c0c0c0;
+  border: 2px outset #eee;
+  color: #111;
+  cursor: pointer;
+}
+
+.filebox-toolbar button:active {
+  border-style: inset;
+}
+
+.filebox-path {
+  padding: 7px;
+  background: #fff;
+  border: 2px inset #888;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.filebox-info {
+  display: grid;
+  grid-template-columns: 1fr 100px 100px;
+  gap: 8px;
+  padding: 7px;
+  background: #c0c0c0;
+  border: 2px inset #888;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+#filebox-list {
+  min-height: 180px;
+  max-height: 350px;
+  overflow-y: auto;
+  background: #fff;
+  border: 2px inset #888;
+  padding: 8px;
+}
+
+.filebox-item {
+  display: grid;
+  grid-template-columns: 1fr 100px 100px;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 4px;
+  border-bottom: 1px solid #ddd;
+  font-size: 13px;
+}
+
+.filebox-item button {
+  padding: 4px 6px;
+  background: #c0c0c0;
+  border: 2px outset #eee;
+  cursor: pointer;
+  color: #111;
+}
+
+.filebox-footer {
+  padding: 7px 3px 0;
+  font-size: 12px;
+}
+
+@media (max-width: 500px) {
+  .filebox-info,
+  .filebox-item {
+    grid-template-columns: minmax(0, 1fr) 65px 75px;
+    gap: 4px;
+  }
+
+  .filebox-item {
+    font-size: 11px;
+  }
+}
