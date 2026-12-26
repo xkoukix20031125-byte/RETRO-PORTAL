@@ -4495,6 +4495,7 @@ console.log("RETRO PORTAL v1.0 started!");
   });
 })();
 
+
 // ======================================
 // APP MANAGER
 // ======================================
@@ -4510,6 +4511,8 @@ console.log("RETRO PORTAL v1.0 started!");
   if (!list || !nameInput || !iconInput || !urlInput || !addButton || !status) {
     return;
   }
+
+  const desktopIcons = document.querySelector("#desktop .desktop-icons");
 
   const builtInApps = [
     { id: "computer", name: "My Computer", icon: "💻" },
@@ -4539,7 +4542,59 @@ console.log("RETRO PORTAL v1.0 started!");
     status.textContent = message;
   }
 
-  // アプリの表示・非表示
+  // ======================================
+  // デスクトップアイコン生成
+  // ======================================
+
+  function renderCustomDesktopIcons() {
+    if (!desktopIcons) return;
+
+    desktopIcons
+      .querySelectorAll("[data-custom-desktop-icon]")
+      .forEach(icon => icon.remove());
+
+    customApps
+      .filter(app => app.enabled)
+      .forEach(app => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "desktop-icon";
+        button.dataset.customDesktopIcon = "true";
+        button.dataset.appId = app.id;
+
+        const icon = document.createElement("span");
+        icon.textContent = app.icon || "🌐";
+
+        const name = document.createElement("small");
+        name.textContent = app.name;
+
+        button.appendChild(icon);
+        button.appendChild(name);
+
+        desktopIcons.appendChild(button);
+      });
+  }
+
+  // デスクトップアイコンから起動
+  if (desktopIcons) {
+    desktopIcons.addEventListener("click", event => {
+      const button = event.target.closest("[data-custom-desktop-icon]");
+
+      if (!button) return;
+
+      const app = customApps.find(
+        item => item.id === button.dataset.appId
+      );
+
+      if (app) launchCustomApp(app);
+    });
+  }
+
+  // ======================================
+  // 標準アプリの表示・非表示
+  // ======================================
+
   function applyAppVisibility() {
     builtInApps.forEach(app => {
       const enabled = !disabledApps.includes(app.id);
@@ -4550,14 +4605,17 @@ console.log("RETRO PORTAL v1.0 started!");
       });
     });
 
-    // APP MANAGERは常に有効
+    // APP MANAGERは常に表示
     document.querySelectorAll('[data-open="appmanager"]').forEach(button => {
       button.hidden = false;
       button.style.display = "";
     });
   }
 
-  // ボタン作成
+  // ======================================
+  // 操作用ボタン
+  // ======================================
+
   function makeActionButton(label, action, appId) {
     const button = document.createElement("button");
 
@@ -4569,7 +4627,10 @@ console.log("RETRO PORTAL v1.0 started!");
     return button;
   }
 
-  // 追加アプリを起動
+  // ======================================
+  // 追加アプリ起動
+  // ======================================
+
   function launchCustomApp(app) {
     if (!app.enabled) {
       setStatus("このアプリは無効になっています。");
@@ -4596,7 +4657,10 @@ console.log("RETRO PORTAL v1.0 started!");
     setStatus(`${app.name} を起動しました。`);
   }
 
-  // アプリ一覧を表示
+  // ======================================
+  // アプリ一覧表示
+  // ======================================
+
   function renderAppList() {
     list.innerHTML = "";
 
@@ -4662,7 +4726,10 @@ console.log("RETRO PORTAL v1.0 started!");
     });
   }
 
+  // ======================================
   // アプリ追加
+  // ======================================
+
   addButton.addEventListener("click", () => {
     const name = nameInput.value.trim();
     const icon = iconInput.value.trim() || "🌐";
@@ -4705,10 +4772,15 @@ console.log("RETRO PORTAL v1.0 started!");
     urlInput.value = "";
 
     renderAppList();
+    renderCustomDesktopIcons();
+
     setStatus(`${name} を追加しました。`);
   });
 
-  // アプリの操作
+  // ======================================
+  // アプリ操作
+  // ======================================
+
   list.addEventListener("click", event => {
     const button = event.target.closest("button[data-app-action]");
 
@@ -4752,6 +4824,8 @@ console.log("RETRO PORTAL v1.0 started!");
       saveData("appManagerCustom", customApps);
 
       renderAppList();
+      renderCustomDesktopIcons();
+
       setStatus("アプリの設定を変更しました。");
     }
 
@@ -4764,12 +4838,19 @@ console.log("RETRO PORTAL v1.0 started!");
       saveData("appManagerCustom", customApps);
 
       renderAppList();
+      renderCustomDesktopIcons();
+
       setStatus(`${appName} を削除しました。`);
     }
   });
 
+  // ======================================
+  // 初期化
+  // ======================================
+
   applyAppVisibility();
   renderAppList();
+  renderCustomDesktopIcons();
 
   setStatus("APP MANAGER READY");
 
