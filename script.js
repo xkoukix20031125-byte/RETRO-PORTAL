@@ -4143,263 +4143,7 @@ console.log("RETRO PORTAL v1.0 started!");
 })();
 
 
-// ======================================
-// DESKTOP ICON DRAG & SAVE
-// BUILT-IN + CUSTOM APPS
-// ======================================
 
-(() => {
-  const area = document.getElementById("desktop");
-  if (!area) return;
-
-  const STORAGE_KEY = "retro_desktop_icon_positions";
-  let positions = {};
-
-  try {
-    positions = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "{}"
-    );
-  } catch {
-    positions = {};
-  }
-
-  const getIconKey = icon => {
-    if (icon.dataset.open) {
-      return icon.dataset.open;
-    }
-
-    if (icon.dataset.appId) {
-      return "custom_" + icon.dataset.appId;
-    }
-
-    return null;
-  };
-
-  const savePositions = () => {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(positions)
-    );
-  };
-
-  const updateAreaHeight = () => {
-    let maxBottom = 0;
-
-    area.querySelectorAll(
-      ".desktop-icons > .desktop-icon"
-    ).forEach(icon => {
-      const top = parseFloat(icon.style.top) || 0;
-      maxBottom = Math.max(
-        maxBottom,
-        top + icon.offsetHeight
-      );
-    });
-
-    area.style.minHeight = Math.max(
-      area.clientHeight,
-      maxBottom + 20
-    ) + "px";
-  };
-
-  const setupIcon = icon => {
-    if (icon.dataset.dragReady === "true") return;
-
-    const key = getIconKey(icon);
-    if (!key) return;
-
-    const parent = icon.parentElement;
-    if (!parent) return;
-
-    const areaRect = area.getBoundingClientRect();
-    const rect = icon.getBoundingClientRect();
-
-    const saved = positions[key];
-
-    let left = saved?.left ?? rect.left - areaRect.left;
-    let top = saved?.top ?? rect.top - areaRect.top;
-
-    // 新しいアイコンの初期位置
-    if (!saved && icon.dataset.customDesktopIcon) {
-      const existing = [
-        ...parent.querySelectorAll(
-          ".desktop-icon:not([data-custom-desktop-icon])"
-        )
-      ];
-
-      let maxRight = 0;
-      let maxBottom = 0;
-
-      existing.forEach(item => {
-        maxRight = Math.max(
-          maxRight,
-          (parseFloat(item.style.left) || 0) +
-          item.offsetWidth
-        );
-
-        maxBottom = Math.max(
-          maxBottom,
-          (parseFloat(item.style.top) || 0) +
-          item.offsetHeight
-        );
-      });
-
-      const spacing = 12;
-
-      left = Math.max(0, maxRight + spacing);
-
-      if (left + rect.width > area.clientWidth) {
-        left = 0;
-        top = maxBottom + spacing;
-      }
-    }
-
-    icon.style.position = "absolute";
-    icon.style.left = left + "px";
-    icon.style.top = top + "px";
-    icon.style.width = rect.width + "px";
-
-    icon.dataset.dragReady = "true";
-
-    let dragging = false;
-    let startX = 0;
-    let startY = 0;
-    let startLeft = 0;
-    let startTop = 0;
-    let moved = false;
-
-    icon.addEventListener("pointerdown", event => {
-      if (
-        event.button !== 0 &&
-        event.pointerType === "mouse"
-      ) return;
-
-      if (event.target.closest("button") &&
-          event.target !== icon) return;
-
-      dragging = true;
-      moved = false;
-
-      startX = event.clientX;
-      startY = event.clientY;
-      startLeft = parseFloat(icon.style.left) || 0;
-      startTop = parseFloat(icon.style.top) || 0;
-
-      icon.classList.add("dragging");
-
-      icon.setPointerCapture(event.pointerId);
-      event.preventDefault();
-    });
-
-    icon.addEventListener("pointermove", event => {
-      if (!dragging) return;
-
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-
-      if (Math.abs(dx) + Math.abs(dy) > 5) {
-        moved = true;
-      }
-
-      if (!moved) return;
-
-      const maxLeft = Math.max(
-        0,
-        area.clientWidth - icon.offsetWidth
-      );
-
-      const maxTop = Math.max(
-        0,
-        area.clientHeight - icon.offsetHeight
-      );
-
-      const left = Math.max(
-        0,
-        Math.min(maxLeft, startLeft + dx)
-      );
-
-      const top = Math.max(
-        0,
-        Math.min(maxTop, startTop + dy)
-      );
-
-      icon.style.left = left + "px";
-      icon.style.top = top + "px";
-    });
-
-    const finishDrag = () => {
-      if (!dragging) return;
-
-      dragging = false;
-      icon.classList.remove("dragging");
-
-      if (moved) {
-        positions[key] = {
-          left: parseFloat(icon.style.left),
-          top: parseFloat(icon.style.top)
-        };
-
-        savePositions();
-
-        icon.dataset.dragged = "true";
-
-        setTimeout(() => {
-          delete icon.dataset.dragged;
-        }, 150);
-      }
-
-      updateAreaHeight();
-    };
-
-    icon.addEventListener("pointerup", finishDrag);
-    icon.addEventListener("pointercancel", finishDrag);
-
-    icon.addEventListener("click", event => {
-      if (icon.dataset.dragged === "true") {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    }, true);
-  };
-
-  // 最初からあるアイコンを登録
-  area.querySelectorAll(
-    ".desktop-icons > .desktop-icon"
-  ).forEach(setupIcon);
-
-  // 後から追加されたアイコンも自動登録
-  const observer = new MutationObserver(records => {
-    records.forEach(record => {
-      record.addedNodes.forEach(node => {
-        if (!(node instanceof HTMLElement)) return;
-
-        if (node.matches?.(".desktop-icon")) {
-          setupIcon(node);
-        }
-
-        node.querySelectorAll?.(
-          ".desktop-icon"
-        ).forEach(setupIcon);
-      });
-    });
-
-    updateAreaHeight();
-  });
-
-  const desktopIcons = area.querySelector(".desktop-icons");
-
-  if (desktopIcons) {
-    observer.observe(desktopIcons, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  updateAreaHeight();
-
-  console.log(
-    "RETRO PORTAL: 動的アイコン移動機能 READY"
-  );
-})();
 
 
 // ======================================
@@ -4632,6 +4376,233 @@ console.log("RETRO PORTAL v1.0 started!");
     if (event.target.closest("button")) return;
     render();
   });
+})();
+
+
+// ======================================
+// DESKTOP ICON DRAG & SAVE
+// BUILT-IN + CUSTOM APPS
+// ======================================
+
+(() => {
+  const area = document.getElementById("desktop");
+  const iconArea = area?.querySelector(".desktop-icons");
+
+  if (!area || !iconArea) return;
+
+  const STORAGE_KEY = "retro_desktop_icon_positions";
+
+  let positions = {};
+
+  try {
+    positions = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "{}"
+    );
+  } catch {
+    positions = {};
+  }
+
+  const getIconKey = icon => {
+    if (icon.dataset.open) {
+      return icon.dataset.open;
+    }
+
+    if (icon.dataset.appId) {
+      return "custom_" + icon.dataset.appId;
+    }
+
+    return null;
+  };
+
+  const savePositions = () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(positions)
+    );
+  };
+
+  const getIcons = () => [
+    ...iconArea.querySelectorAll(".desktop-icon")
+  ];
+
+  const updateAreaHeight = () => {
+    let maxBottom = 0;
+
+    getIcons().forEach(icon => {
+      const top = parseFloat(icon.style.top) || 0;
+
+      maxBottom = Math.max(
+        maxBottom,
+        top + icon.offsetHeight
+      );
+    });
+
+    area.style.minHeight = Math.max(
+      area.clientHeight,
+      maxBottom + 20
+    ) + "px";
+  };
+
+  const setupIcon = icon => {
+    if (icon.dataset.dragReady === "true") return;
+
+    const key = getIconKey(icon);
+    if (!key) return;
+
+    const rect = icon.getBoundingClientRect();
+    const areaRect = area.getBoundingClientRect();
+
+    const saved = positions[key];
+
+    let left = saved?.left ??
+      rect.left - areaRect.left;
+
+    let top = saved?.top ??
+      rect.top - areaRect.top;
+
+    icon.style.position = "absolute";
+    icon.style.left = left + "px";
+    icon.style.top = top + "px";
+    icon.style.width = rect.width + "px";
+
+    icon.dataset.dragReady = "true";
+
+    let dragging = false;
+    let moved = false;
+
+    let startX = 0;
+    let startY = 0;
+    let startLeft = 0;
+    let startTop = 0;
+
+    icon.addEventListener("pointerdown", event => {
+      if (
+        event.pointerType === "mouse" &&
+        event.button !== 0
+      ) return;
+
+      dragging = true;
+      moved = false;
+
+      startX = event.clientX;
+      startY = event.clientY;
+
+      startLeft =
+        parseFloat(icon.style.left) || 0;
+
+      startTop =
+        parseFloat(icon.style.top) || 0;
+
+      icon.classList.add("dragging");
+
+      icon.setPointerCapture(event.pointerId);
+    });
+
+    icon.addEventListener("pointermove", event => {
+      if (!dragging) return;
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (Math.abs(dx) + Math.abs(dy) > 5) {
+        moved = true;
+      }
+
+      if (!moved) return;
+
+      const maxLeft = Math.max(
+        0,
+        iconArea.clientWidth - icon.offsetWidth
+      );
+
+      const maxTop = Math.max(
+        0,
+        area.clientHeight - icon.offsetHeight
+      );
+
+      const left = Math.max(
+        0,
+        Math.min(maxLeft, startLeft + dx)
+      );
+
+      const top = Math.max(
+        0,
+        Math.min(maxTop, startTop + dy)
+      );
+
+      icon.style.left = left + "px";
+      icon.style.top = top + "px";
+    });
+
+    const finishDrag = () => {
+      if (!dragging) return;
+
+      dragging = false;
+      icon.classList.remove("dragging");
+
+      if (moved) {
+        positions[key] = {
+          left: parseFloat(icon.style.left),
+          top: parseFloat(icon.style.top)
+        };
+
+        savePositions();
+
+        // ドラッグ直後のクリックを防止
+        icon.dataset.dragged = "true";
+
+        setTimeout(() => {
+          delete icon.dataset.dragged;
+        }, 200);
+      }
+
+      updateAreaHeight();
+    };
+
+    icon.addEventListener("pointerup", finishDrag);
+    icon.addEventListener("pointercancel", finishDrag);
+
+    // ドラッグ直後だけクリックをキャンセル
+    icon.addEventListener("click", event => {
+      if (icon.dataset.dragged === "true") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
+  };
+
+  // 最初からあるアイコンを登録
+  getIcons().forEach(setupIcon);
+
+  // 後から追加されたアイコンも登録
+  const observer = new MutationObserver(records => {
+    records.forEach(record => {
+      record.addedNodes.forEach(node => {
+        if (!(node instanceof HTMLElement)) return;
+
+        if (node.matches(".desktop-icon")) {
+          setupIcon(node);
+        }
+
+        node.querySelectorAll?.(
+          ".desktop-icon"
+        ).forEach(setupIcon);
+      });
+    });
+
+    updateAreaHeight();
+  });
+
+  observer.observe(iconArea, {
+    childList: true,
+    subtree: true
+  });
+
+  updateAreaHeight();
+
+  console.log(
+    "RETRO PORTAL: DESKTOP ICON DRAG READY"
+  );
 })();
 
 
