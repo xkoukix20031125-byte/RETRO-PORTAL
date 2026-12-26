@@ -404,7 +404,9 @@ button:active {
 .window.minimized {
   display: none !important;
 }
+
 /* Wallpaper Properties */
+
 .property-tabs {
   display: flex;
   gap: 4px;
@@ -759,6 +761,7 @@ button:active {
 }
 
 /* MUSIC PLAYLIST DELETE */
+
 .music-track-row {
   display: flex;
   align-items: stretch;
@@ -787,6 +790,7 @@ button:active {
 }
 
 /* RETRO INTERNET BROWSER */
+
 #window-browser {
   width: min(850px, calc(100vw - 30px));
   height: min(650px, calc(100vh - 100px));
@@ -843,6 +847,7 @@ button:active {
     height: calc(100vh - 100px);
   }
 }
+
 /* ======================================
    BAR-KEN VIRTUAL PET
 ====================================== */
@@ -873,8 +878,6 @@ button:active {
   align-items: center;
   gap: 12px;
   padding: 12px;
-}
-
 }
 
 #pet-message {
@@ -949,6 +952,7 @@ button:active {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-7px); }
 }
+
 /* ======================================
    RETRO MINI GAMES
 ====================================== */
@@ -1041,6 +1045,7 @@ button:active {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 /* ======================================
    SNAKE GAME
 ====================================== */
@@ -1698,7 +1703,9 @@ button:active {
 #media-playlist button:active {
   border-style: inset;
 }
+
 /* MEDIA PLAYER ICON SIZE */
+
 .desktop-icon[data-open="media"] {
   font-size: inherit;
   line-height: inherit;
@@ -1707,7 +1714,9 @@ button:active {
 .desktop-icon[data-open="media"] span {
   font-size: inherit;
 }
+
 /* MEDIA PLAYER ICON */
+
 .desktop-icon[data-open="media"] .media-icon {
   font-size: 36px;
 }
@@ -1768,7 +1777,9 @@ button:active {
   font-size: 12px;
   margin-top: 12px;
 }
+
 /* RETRO PORTAL BOOT SCREEN */
+
 #retro-boot-screen {
   position: fixed;
   inset: 0;
@@ -1829,7 +1840,9 @@ button:active {
   font-size: 10px;
   margin-top: 45px;
 }
+
 /* SHUT DOWN WINDOW */
+
 .shutdown-content {
   padding: 24px;
   text-align: center;
@@ -1865,7 +1878,9 @@ button:active {
 .shutdown-buttons button:active {
   border-style: inset;
 }
+
 /* RETRO PORTAL SHUTDOWN SCREEN */
+
 #retro-shutdown-screen {
   position: fixed;
   inset: 0;
@@ -1909,7 +1924,9 @@ button:active {
 #shutdown-restart:active {
   border-style: inset;
 }
+
 /* RETRO PORTAL BIOS */
+
 #retro-bios-screen {
   position: fixed;
   inset: 0;
@@ -2102,7 +2119,9 @@ button:active {
   font-size: 12px;
   text-align: center;
 }
+
 /* BAR-KEN display fix */
+
 #pet-sprite {
   display: block !important;
   position: absolute !important;
@@ -2119,7 +2138,9 @@ button:active {
   background: transparent !important;
   animation: none !important;
 }
+
 /* RETRO FILE BOX */
+
 .filebox-content {
   padding: 10px;
   background: #c0c0c0;
@@ -2210,6 +2231,7 @@ button:active {
 }
 
 /* DESKTOP ICON DRAG */
+
 .desktop-icons {
   position: relative;
 }
@@ -2227,6 +2249,7 @@ button:active {
 }
 
 /* DESKTOP ICON FREE MOVEMENT FIX */
+
 #desktop {
   position: relative;
 }
@@ -2244,7 +2267,9 @@ button:active {
 #desktop .desktop-icon {
   pointer-events: auto;
 }
+
 /* DESKTOP ICON DRAG AREA FIX 2 */
+
 #desktop {
   position: relative !important;
 }
@@ -2254,4 +2279,138 @@ button:active {
   width: 100% !important;
   height: auto !important;
   min-height: 100% !important;
+}
+
+/* ======================================
+   RETRO APP MANAGER
+====================================== */
+
+#window-appmanager {
+  width: min(560px, calc(100vw - 25px));
+}
+
+.appmanager-content {
+  background: #c0c0c0;
+  color: #111;
+}
+
+.appmanager-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px;
+  background: #000080;
+  color: white;
+}
+
+.appmanager-heading strong {
+  font-size: 17px;
+}
+
+.appmanager-heading small {
+  color: #d8d8ff;
+  font-size: 10px;
+}
+
+.appmanager-help {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.appmanager-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding: 9px;
+  margin: 10px 0;
+  background: #e5e5e5;
+  border: 2px inset #888;
+  font-size: 12px;
+}
+
+.appmanager-list {
+  display: grid;
+  gap: 7px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.appmanager-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px;
+  background: #eee;
+  border: 2px outset white;
+}
+
+.appmanager-app-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.appmanager-app-icon {
+  flex: 0 0 34px;
+  text-align: center;
+  font-size: 25px;
+}
+
+.appmanager-app-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.appmanager-app-details strong {
+  font-size: 13px;
+}
+
+.appmanager-app-details small {
+  color: #555;
+  font-size: 10px;
+}
+
+.appmanager-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.appmanager-actions button {
+  padding: 6px 8px !important;
+  font-size: 11px;
+}
+
+.appmanager-actions .appmanager-remove {
+  color: #800000;
+}
+
+.appmanager-status {
+  min-height: 18px;
+  margin: 10px 0 0;
+  padding: 7px;
+  background: #ffffe1;
+  border: 1px solid #888;
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .appmanager-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .appmanager-actions {
+    width: 100%;
+  }
+
+  .appmanager-actions button {
+    flex: 1;
+  }
 }
